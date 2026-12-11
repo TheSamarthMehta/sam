@@ -79,6 +79,8 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Non-functional requirement | `NFR-<NN>` | `NFR-04` | `docs/requirements/non-functional.md` |
 | Open question | `Q-<NN>` | `Q-12` | `docs/requirements/open-questions.md` |
 | Role | Title Case, singular; the name is its ID | `Receptionist` | `docs/roles.md` |
+| Workflow | One file per entity that moves through stages, named after the entity in lower case with hyphens | `FeePayment` → `fee-payment.md` | `docs/workflows/` |
+| Stage | The words the sources use, in Title Case | `Booked`, `Partly Paid` | the entity's workflow file |
 | Screen | `SCR-<MODULE>-<NN>` | `SCR-APT-01` | `docs/screens/` |
 | Change request | `CR-<NNN>` | `CR-001` | `docs/change-requests/` |
 
@@ -97,6 +99,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Question priority | 🔴 High (the screen or database can't be designed without the answer, or a wrong guess has legal or money risk) · 🟡 Medium (changes details) · 🟢 Low (can wait) |
 | Applied answers | An Answer that sam has put into the documents ends with "→ applied to <IDs> on <date>" |
 | Feature priority | Must · Should · Could |
+| Permissions (`docs/roles.md`) | ✅ may do it · — may not · ? not decided (its question is in the row's Source) |
 | Legal rules | ⏳ To check · ✅ Confirmed · ❌ Not applicable |
 | Removed items | `❌ Removed: <reason>` in the row's Source column; the other cells struck through (`~~F-APT-03~~`) |
 | Screens | 📝 Draft → 🗄️ DB Mapped → 🔌 APIs Defined → 🟡 Mockup Ready → ✅ Approved → 🔨 In Dev → 🧪 Testing → 🎉 Done |

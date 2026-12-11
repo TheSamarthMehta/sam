@@ -44,6 +44,24 @@ QUESTIONS_HEAD = (
 )
 HISTORY = ("\n## Change History\n| Date | Change | Reason |\n|------|--------|--------|\n"
            "| 11-Dec-2026 | Created BR-99 | Step 1 |\n")
+ROLES_TABLE = (
+    "# Roles and Permissions\n\n> Step 3 · Last updated: 11-Dec-2026\n> Review: ⏳ Not yet\n\n"
+    "## Roles\n"
+    "| Role | Who they are | Main work | Sees | Device | Users now | In 3 years | Online at once "
+    "| Source |\n|----|----|----|----|----|----|----|----|----|\n"
+    "| Accountant | Office accounts staff | Fees and receipts | All records | Desktop | 1 | 2 | 1 "
+    "| User |\n"
+    "| Director | The owner | Approvals | All records | Both | 1 | 1 | 1 | User |\n\n"
+    "**Totals:** 2 users now; at most 2 online at the same time.\n\n"
+    "## Permissions\n\n### FEE — Fees\n"
+)
+PERMISSIONS_HEAD = ("| Feature | Accountant | Director | Scope | Source |\n"
+                    "|---------|------------|----------|-------|--------|\n")
+WORKFLOW_HEAD = (
+    "# Workflow: FeePayment\n\n> Step 3 · Last updated: 11-Dec-2026\n\n## Moves\n"
+    "| From | To | What happens | Who | Feature | Rules | Happens by itself | Source |\n"
+    "|------|----|--------------|-----|---------|-------|-------------------|--------|\n"
+)
 
 
 class CheckLinksTest(unittest.TestCase):
@@ -70,13 +88,13 @@ class CheckLinksTest(unittest.TestCase):
         return sorted((label, message) for _, _, label, message in found)
 
     def base(self, rule_applies="Fee payment; F-FEE-01", feature_links="BR-01, Q-01",
-             q_related="F-FEE-01"):
+             q_related="F-FEE-01", used_by="System"):
         self.write("domain/business-rules.md", RULES_HEAD
                    + "| BR-01 | Late fee is ₹100 a week. | On time | Calculation | %s | User |\n"
                    % rule_applies + HISTORY)
         self.write("requirements/modules.md", FEATURES_HEAD
-                   + "| F-FEE-01 | Late fee | Adds the late fee | System | Must | %s | SRS §3.4 |\n"
-                   % feature_links)
+                   + "| F-FEE-01 | Late fee | Adds the late fee | %s | Must | %s | SRS §3.4 |\n"
+                   % (used_by, feature_links))
         self.write("requirements/open-questions.md", QUESTIONS_HEAD
                    + "| Q-01 | Part weeks? | Money | %s | Director | 🟡 Medium | ⏳ Pending | — "
                      "| Step 2 |\n" % q_related)
@@ -216,6 +234,88 @@ class CheckLinksTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("ONE-WAY", printed)
         self.assertIn("requirements/modules.md:", printed)
+
+    # ---- roles and workflows (step 3) ----
+
+    def roles(self, rows="| F-FEE-01 Late fee | ✅ | — | | SRS §3.4 |\n", head=PERMISSIONS_HEAD):
+        self.write("roles.md", ROLES_TABLE + head + rows + HISTORY)
+
+    def labels(self):
+        return [label for label, _ in self.problems()]
+
+    def test_roles_are_checked_only_once_step_3_has_run(self):
+        self.base(used_by="Clerk")
+        self.assertEqual(self.problems(), [])
+
+    def test_clean_roles_pass(self):
+        self.base(used_by="Accountant")
+        self.roles()
+        self.write("workflows/fee-payment.md",
+                   WORKFLOW_HEAD + "| Due | Paid | Fee taken | Accountant | F-FEE-01 | BR-01 | Receipt "
+                                   "| SRS §3.4 |\n")
+        code, printed = self.run_main(self.docs)
+        self.assertEqual(code, 0, printed)
+
+    def test_assumed_system_and_undecided_cells(self):
+        self.base(used_by="Accountant (assumed), System")
+        self.roles("| F-FEE-01 Late fee | ✅ | ? | | Assumed (Q-01) |\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_unknown_role_in_used_by(self):
+        self.base(used_by="Accountant, Clerk")
+        self.roles()
+        self.assertIn(("ROLE", "F-FEE-01's Used by names Clerk, but roles.md doesn't define it"),
+                      self.problems())
+
+    def test_feature_needs_a_permissions_row(self):
+        self.base(used_by="Accountant")
+        self.roles(rows="")
+        self.assertEqual(self.problems(), [
+            ("MATRIX", "F-FEE-01 has no row in the permissions tables of roles.md")])
+
+    def test_used_by_must_match_the_permissions_row(self):
+        self.base(used_by="Accountant")
+        self.roles("| F-FEE-01 Late fee | ✅ | ✅ | | SRS §3.4 |\n")
+        self.assertEqual(self.problems(), [
+            ("MATRIX", "F-FEE-01: the permissions table allows Accountant, Director, but its Used by "
+                       "(requirements/modules.md:13) says Accountant")])
+
+    def test_permissions_column_must_be_a_role(self):
+        self.base(used_by="Accountant")
+        self.roles(head="| Feature | Accountant | Cashier | Scope | Source |\n|---|---|---|---|---|\n")
+        self.assertEqual(self.labels(), ["ROLE"])
+
+    def test_a_second_permissions_row_is_reported(self):
+        self.base(used_by="Accountant")
+        self.roles("| F-FEE-01 Late fee | ✅ | — | | SRS §3.4 |\n| F-FEE-01 Again | ✅ | — | | User |\n")
+        self.assertEqual(self.labels(), ["MATRIX"])
+
+    def test_role_defined_twice(self):
+        self.base(used_by="Accountant")
+        self.write("roles.md", ROLES_TABLE.replace(
+            "| Director | The owner", "| Accountant | Again | x | x | x | 1 | 1 | 1 | User |\n"
+                                     "| Director | The owner") + PERMISSIONS_HEAD
+                   + "| F-FEE-01 Late fee | ✅ | — | | SRS §3.4 |\n")
+        self.assertEqual(self.labels(), ["DUPLICATE"])
+
+    def test_move_needs_the_permission(self):
+        self.base(used_by="Accountant")
+        self.roles()
+        self.write("workflows/fee-payment.md",
+                   WORKFLOW_HEAD + "| Due | Waived | Waive the fee | Director | F-FEE-01 | BR-01 | — "
+                                   "| User |\n| Due | Late | The 10th passes | System | F-FEE-01 | BR-01 "
+                                   "| Late fee added | SRS §3.4 |\n")
+        self.assertEqual(self.problems(), [
+            ("MOVE", "Director makes this move with F-FEE-01, but the permissions table doesn't let "
+                     "Director use it")])
+
+    def test_unknown_role_in_a_move(self):
+        self.base(used_by="Accountant")
+        self.roles()
+        self.write("workflows/fee-payment.md",
+                   WORKFLOW_HEAD + "| Due | Paid | Fee taken | Clerk | F-FEE-01 | BR-01 | — | User |\n")
+        self.assertEqual(self.problems(), [
+            ("ROLE", "Who names Clerk, but roles.md doesn't define it")])
 
 
 if __name__ == "__main__":

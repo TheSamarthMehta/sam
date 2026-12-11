@@ -122,6 +122,7 @@ An answer is the client's decision, so you may apply it to an earlier step's fil
 - Every file you change gets today's date as its `Last updated`, and one Change History row for this run (not one per save).
 - If you change or remove an item of a step that is ✅ Done, set that step back to 🔄 Working and ask for approval again at the end. Name the later steps, already ✅ Done, that may need a check.
 - A later step may **add** to an earlier step's file without reopening that step: a new glossary word, a new open question, a business rule found in the SRS, a link, or a higher priority for an open question that turns out to matter more. Add a Change History row with the reason `Step N` (the step you are running), and list the additions in the approval summary. To change or remove an approved item, run that item's own step again.
+- **Left for step 3.** Step 3 fills in what steps 1 and 2 left for it, without reopening them: each feature's "Used by" and each module's "Main users" in `modules.md` (step 2 only guessed the roles), and the Stages line of each entity that gets a workflow in `entities.md`. List these in the approval summary too.
 
 **Save as you go.** When the chat gets long, older notes are summarised and details get lost, and a usage limit can stop the work at any moment. So write results into the files as soon as you have them, not all at the end: after each part of the SRS (`reading-documents.md` §4) and after each interview round. Each skill says what to save, and where it records how far it got.
 

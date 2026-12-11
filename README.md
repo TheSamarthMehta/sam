@@ -2,7 +2,7 @@
 
 Claude Code skills that take **any** software project from its SRS to a live app, one approved step at a time. Everything is tracked in md files inside the project: no Jira, no extra tools.
 
-> **Status:** Phase A (`init`, `learn-domain`, `read-srs`, `status`) is built; the other skills are planned. The full design is in [PLAN.md](PLAN.md).
+> **Status:** steps 0–3 (`init`, `learn-domain`, `read-srs`, `map-users`) and `status` are built; the other skills are planned. The full design is in [PLAN.md](PLAN.md).
 
 ## Install
 
@@ -32,7 +32,7 @@ sam has 10 steps (0–9). Every step that writes documents or code checks its ow
 | 0 | `/sam:init` | Set up a project: stack, people, `docs/project.md` and `docs/standards/` |
 | 1 | `/sam:learn-domain` | How the business works: overview, glossary, main things, business and legal rules |
 | 2 | `/sam:read-srs` | Read the SRS → modules, features, measurable targets, questions for the client, coverage check |
-| 3 | `/sam:map-users` | Roles, permissions table, user count, and the stages each thing moves through *(planned)* |
+| 3 | `/sam:map-users` | Roles, permissions table, user count, and the stages each thing moves through, with a flow diagram |
 | 4 | `/sam:list-screens` | One md file per screen *(planned)* |
 | 5 | `/sam:design-db` | One md file per table + script, checked by a reviewer agent *(planned)* |
 | 6 | `/sam:define-apis` | One md file per API module *(planned)* |

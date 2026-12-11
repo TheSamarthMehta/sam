@@ -15,6 +15,14 @@ ways. This script lists:
   COUNT      the Modules table gives a module a number of features that
              doesn't match the features listed under it
 
+Once step 3 has written roles.md, it also lists:
+
+  ROLE       a role that a feature's "Used by", a workflow's "Who" or a column
+             of the permissions tables names, but the Roles table doesn't define
+  MATRIX     a feature with no row in the permissions tables, or whose "Used by"
+             doesn't name exactly the roles that have a ✅ in its row
+  MOVE       a workflow move made by a role that may not use the move's feature
+
 An item is defined by a row of a table whose first header cell is "ID"
 (business rules, legal rules, features, NFRs, open questions). Anywhere else,
 an ID only has to point to an item that exists.
@@ -49,6 +57,10 @@ SRS_REF_RE = re.compile(r"\bSRS\b[^,;|)]*")
 SKIP_COLUMNS = ("srs", "requirement", "page")
 SKIP_DIRS = {os.path.join("requirements", "srs"), "standards"}
 RULE_KINDS = ("BR", "LR")
+ROLES_FILE = "roles.md"
+SYSTEM = "system"
+# "Teacher (assumed)", "(not decided: Q-61)": notes in brackets are not role names.
+PAREN_RE = re.compile(r"\([^)]*\)")
 
 
 def split_row(line):
@@ -92,6 +104,21 @@ def kind(item):
     return item.split("-", 1)[0]
 
 
+def role_names(cell):
+    """The role names in a "Used by" or "Who" cell: 'Owner, Teacher (assumed)' -> ['Owner', 'Teacher']."""
+    text = PAREN_RE.sub(" ", clean(cell))
+    names = []
+    for part in re.split(r"[,;/·]", text):
+        part = " ".join(part.split()).strip(" .")
+        if part and part not in ("—", "–", "-", "?"):
+            names.append(part)
+    return names
+
+
+def names_text(names):
+    return ", ".join(sorted(names)) if names else "nobody"
+
+
 def needs_link_back(item, other):
     """item names other: must other name item too?"""
     a, b = kind(item), kind(other)
@@ -120,6 +147,14 @@ class Docs:
         self.entities = {}      # name -> {"file", "line", "rules": [(ID, line)]}
         self.rule_rows = {}     # BR ID -> its "Applies to" cell
         self.module_rows = []   # (file, line, code, number of features it states)
+        self.has_roles = False  # roles.md exists: step 3 has run
+        self.roles = {}         # role name in lower case -> (name, file, line)
+        self.role_dupes = []    # (name, file, line, first file, first line)
+        self.used_by = {}       # feature ID -> (file, line, its "Used by" cell)
+        self.matrix = {}        # feature ID -> (file, line, the roles with a ✅ in its row)
+        self.matrix_dupes = []  # (feature ID, file, line, first line)
+        self.matrix_roles = []  # (name, file, line): the role columns of the permissions tables
+        self.moves = []         # (file, line, "Who" cell, feature IDs): the workflows' moves
 
     def files(self):
         for folder, dirs, names in os.walk(self.root):
@@ -131,6 +166,7 @@ class Docs:
                     yield os.path.join(folder, name)
 
     def read(self):
+        self.has_roles = os.path.isfile(os.path.join(self.root, ROLES_FILE))
         for path in self.files():
             rel = os.path.relpath(path, self.root).replace(os.sep, "/")
             with open(path, encoding="utf-8", errors="replace") as handle:
@@ -138,6 +174,7 @@ class Docs:
 
     def read_file(self, rel, lines):
         header = None
+        matrix = None           # the role columns, while inside a permissions table
         entity = None
         in_history = False
         for number, line in enumerate(lines, 1):
@@ -146,6 +183,7 @@ class Docs:
                 title = stripped.lstrip("#").strip()
                 in_history = title.lower() == "change history"
                 header = None
+                matrix = None
                 entity = None
                 if rel.endswith("entities.md") and stripped.startswith("## ") \
                         and title.lower() not in ("summary", "change history"):
@@ -157,11 +195,18 @@ class Docs:
                 continue
             if stripped.startswith("|"):
                 if header is None:
-                    header = [cell.lower() for cell in split_row(stripped)]
+                    raw = split_row(stripped)
+                    header = [cell.lower() for cell in raw]
+                    if rel == ROLES_FILE and header[0] == "feature":
+                        matrix = self.matrix_columns(rel, number, raw)
                 elif not is_separator(stripped):
-                    self.read_row(rel, number, header, split_row(stripped))
+                    cells = split_row(stripped)
+                    self.read_row(rel, number, header, cells)
+                    if matrix is not None:
+                        self.read_permissions(rel, number, matrix, cells)
                 continue
             header = None
+            matrix = None
             found = ids_in(stripped)
             self.mentions.extend((found_id, rel, number) for found_id in found)
             if entity and re.match(r"[-*]\s*\*\*rules:?\*\*", stripped, re.IGNORECASE):
@@ -172,6 +217,16 @@ class Docs:
             index = header.index(name) if name in header else -1
             return clean(cells[index]) if 0 <= index < len(cells) else ""
 
+        if rel == ROLES_FILE and header[0] == "role" and cells:
+            name = " ".join(PAREN_RE.sub(" ", clean(cells[0])).split())
+            if name and name.lower() in self.roles:
+                first = self.roles[name.lower()]
+                self.role_dupes.append((name, rel, number, first[1], first[2]))
+            elif name:
+                self.roles[name.lower()] = (name, rel, number)
+        if rel.startswith("workflows/") and "who" in header and "feature" in header:
+            self.moves.append((rel, number, column("who"),
+                               [found for found in ids_in(column("feature")) if kind(found) == "F"]))
         kept = [cell for index, cell in enumerate(cells)
                 if not (header[index] if index < len(header) else "").startswith(SKIP_COLUMNS)]
         if "code" in header and "features" in header:
@@ -190,7 +245,30 @@ class Docs:
             self.defs[item] = (rel, number, text, "~~" in cells[0])
             if kind(item) == "BR" and "applies to" in header:
                 self.rule_rows[item] = column("applies to")
+            if kind(item) == "F" and "used by" in header:
+                self.used_by[item] = (rel, number, column("used by"))
         self.mentions.extend((found_id, rel, number) for found_id in ids_in(text))
+
+    def matrix_columns(self, rel, number, raw):
+        """The role columns of a permissions table: the ones between "Feature" and "Scope" or "Source"."""
+        columns = []
+        for index, cell in enumerate(raw[1:], 1):
+            name = clean(cell)
+            if name.lower() in ("scope", "source"):
+                break
+            columns.append((index, name))
+            self.matrix_roles.append((name, rel, number))
+        return columns
+
+    def read_permissions(self, rel, number, columns, cells):
+        features = [found for found in ids_in(clean(cells[0])) if kind(found) == "F"] if cells else []
+        if not features:
+            return
+        allowed = [name for index, name in columns if index < len(cells) and "✅" in cells[index]]
+        if features[0] in self.matrix:
+            self.matrix_dupes.append((features[0], rel, number, self.matrix[features[0]][1]))
+        else:
+            self.matrix[features[0]] = (rel, number, allowed)
 
 
 def check(root):
@@ -246,7 +324,67 @@ def check(root):
             problems.append((rel, number, "COUNT",
                              "module %s says %d features, but %d are listed (not counting removed ones)"
                              % (code, count, listed)))
+    if docs.has_roles:
+        problems.extend(check_roles(docs))
     return docs, problems
+
+
+def check_roles(docs):
+    """The ROLE, MATRIX and MOVE checks, once step 3 has written roles.md."""
+    problems = []
+    known = set(docs.roles) | {SYSTEM}
+    for name, rel, number, first_rel, first_line in docs.role_dupes:
+        problems.append((rel, number, "DUPLICATE",
+                         "role %s is defined twice (also in %s:%d)" % (name, first_rel, first_line)))
+    for name, rel, number in docs.matrix_roles:
+        if name.lower() not in docs.roles:
+            problems.append((rel, number, "ROLE",
+                             "the permissions table has a column %s, but the Roles table doesn't define it"
+                             % name))
+    for feature, (rel, number, cell) in sorted(docs.used_by.items()):
+        if docs.defs[feature][3]:
+            continue
+        for name in role_names(cell):
+            if name.lower() not in known:
+                problems.append((rel, number, "ROLE",
+                                 "%s's Used by names %s, but %s doesn't define it"
+                                 % (feature, name, ROLES_FILE)))
+    for rel, number, who, _ in docs.moves:
+        for name in role_names(who):
+            if name.lower() not in known:
+                problems.append((rel, number, "ROLE",
+                                 "Who names %s, but %s doesn't define it" % (name, ROLES_FILE)))
+    for feature, rel, number, first_line in docs.matrix_dupes:
+        problems.append((rel, number, "MATRIX",
+                         "%s has a second row in the permissions tables (the first is on line %d)"
+                         % (feature, first_line)))
+    for feature, (rel, number, _, removed) in sorted(docs.defs.items()):
+        if kind(feature) != "F" or removed:
+            continue
+        if feature not in docs.matrix:
+            problems.append((rel, number, "MATRIX",
+                             "%s has no row in the permissions tables of %s" % (feature, ROLES_FILE)))
+            continue
+        m_rel, m_line, allowed = docs.matrix[feature]
+        if feature in docs.used_by:
+            u_rel, u_line, cell = docs.used_by[feature]
+            used = [name for name in role_names(cell) if name.lower() != SYSTEM]
+            if {name.lower() for name in used} != {name.lower() for name in allowed}:
+                problems.append((m_rel, m_line, "MATRIX",
+                                 "%s: the permissions table allows %s, but its Used by (%s:%d) says %s"
+                                 % (feature, names_text(allowed), u_rel, u_line, names_text(used))))
+    for rel, number, who, features in docs.moves:
+        makers = [name for name in role_names(who) if name.lower() in docs.roles]
+        for feature in features:
+            if feature not in docs.matrix:
+                continue
+            allowed = {name.lower() for name in docs.matrix[feature][2]}
+            for name in makers:
+                if name.lower() not in allowed:
+                    problems.append((rel, number, "MOVE",
+                                     "%s makes this move with %s, but the permissions table "
+                                     "doesn't let %s use it" % (name, feature, name)))
+    return problems
 
 
 def main(argv):

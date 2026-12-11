@@ -112,6 +112,8 @@ Each step runs on the model and effort its work needs, to save your usage, and t
 - **User count:** total users, and users online at the same time
 - **Workflows:** everything that moves through stages (Appointment, Bill, Leave request, …), with a flow diagram for each
 - For every move: who does it (a role from the table above), and what happens automatically (SMS sent, bill created, …)
+- Files: `docs/roles.md` (roles, users, and one permissions table per module: ✅ may · — may not · ? not decided) and `docs/workflows/` (an index, and one file per entity: stages, moves, a Mermaid diagram, and what must never happen)
+- Checks: money, approvals, deleting and seeing others' records are never guessed; separation of duties (who takes money isn't the only one who can refund it); every stage can be reached and left; each move's role may use its feature. `scripts/check_links.py` checks that every role exists, that every feature has a permissions row matching its "Used by", and the moves
 
 ### 4. Screen list — `/sam:list-screens`
 - One md file per screen (template in 7.2)
@@ -650,8 +652,10 @@ sam/
       SKILL.md
       templates/              ← modules, non-functional, srs-coverage
     status/SKILL.md
-    map-users/SKILL.md        ← later phases: each skill keeps its templates in <skill>/templates/
-    list-screens/
+    map-users/
+      SKILL.md
+      templates/              ← roles, workflows-index, workflow
+    list-screens/             ← later phases, like the rest below
       SKILL.md
       templates/screen.md
     design-db/
@@ -672,8 +676,8 @@ sam/
   agents/                     ← one reviewer for each step that writes documents or code (steps 1–8)
     learn-domain-reviewer.md  ← step 1
     read-srs-reviewer.md      ← step 2
-    map-users-reviewer.md     ← step 3 (later phases, like the rest below)
-    list-screens-reviewer.md  ← step 4
+    map-users-reviewer.md     ← step 3
+    list-screens-reviewer.md  ← step 4 (later phases, like the rest below)
     design-db-reviewer.md     ← step 5: the 6 database checks
     define-apis-reviewer.md   ← step 6
     build-mockup-reviewer.md  ← step 7: compares each screen with its md file, takes screenshots
@@ -691,7 +695,7 @@ Each phase: build the skills, each with its reviewer agent → review them → t
 
 - [x] **Plan:** this file
 - [x] **Phase A, foundation:** `init`, `learn-domain`, `read-srs`, `status`, with a reviewer agent for steps 1 and 2 (built, reviewed, and tested on a practice SRS as PDF and as Word)
-- [ ] **Phase B, users & screens:** `map-users`, `list-screens`
+- [ ] **Phase B, users & screens:** `map-users` (built 11-Dec-2026, with its reviewer), `list-screens`
 - [ ] **Phase C, data:** `design-db`, `define-apis`
 - [ ] **Phase D, design:** `build-mockup`, `review-screen`
 - [ ] **Phase E, build:** `build-screen` (with its tests)
