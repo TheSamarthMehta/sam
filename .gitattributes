@@ -1,0 +1,3 @@
+# Keep sam's files with LF line endings on every machine, also on Windows,
+# where Git otherwise turns LF into CRLF when it checks files out.
+* text=auto eol=lf
