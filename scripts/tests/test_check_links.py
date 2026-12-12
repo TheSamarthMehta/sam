@@ -311,7 +311,7 @@ class CheckLinksTest(unittest.TestCase):
 
     def test_assumed_system_and_undecided_cells(self):
         self.base(used_by="Accountant (assumed), System")
-        self.roles("| F-FEE-01 Late fee | ✅ | ? | | Assumed (Q-01) |\n")
+        self.roles("| F-FEE-01 Late fee | ✅ | ? | | (not decided: Q-01) |\n")
         self.assertEqual(self.problems(), [])
 
     def test_unknown_role_in_used_by(self):
@@ -368,7 +368,7 @@ class CheckLinksTest(unittest.TestCase):
         self.write("workflows/fee-payment.md",
                    WORKFLOW_HEAD + "| Due | Paid | Fee taken | Clerk | F-FEE-01 | BR-01 | — | User |\n")
         self.assertEqual(self.problems(), [
-            ("ROLE", "Who names Clerk, but roles.md doesn't define it")])
+            ("ROLE", "Who names Clerk, but roles.md doesn't define it (notes go in brackets)")])
 
     def test_who_sees_what_needs_roles_and_entities(self):
         self.base(used_by="Accountant")
@@ -596,6 +596,39 @@ class CheckLinksTest(unittest.TestCase):
         self.screens(files={self.LIST: self.list_screen(more="## 10. Open Questions\n- Q-01: Show the "
                                                              "receipt number?\n"),
                             self.RULES: self.rules_screen()})
+        self.assertEqual(self.problems(), [])
+
+    def test_screens_link_both_ways_in_navigation(self):
+        self.project()
+        nav = "## 8. Navigation\n- Comes from: %s\n- Goes to: %s\n"
+        files = {self.LIST: self.list_screen(more=nav % ("the menu (Fees)", "SCR-FEE-02 Fee Rules (Rules)")),
+                 self.RULES: self.rules_screen(more=nav % ("the menu (Fees)", "—"))}
+        self.screens(files=files)
+        rules_file = "screens/" + self.RULES
+        list_file = "screens/" + self.LIST
+        self.assertEqual(self.problems(), [
+            ("NAV", "SCR-FEE-01's Goes to names SCR-FEE-02, but SCR-FEE-02's Comes from (%s) doesn't "
+                    "name SCR-FEE-01" % rules_file)])
+        files[self.RULES] = self.rules_screen(more=nav % ("the menu, SCR-FEE-01 Fee Payment List", "—"))
+        self.screens(files=files)
+        self.assertEqual(self.problems(), [])
+        files[self.RULES] = self.rules_screen(more=nav % ("the menu, SCR-FEE-01", "SCR-FEE-01 (Back)"))
+        self.screens(files=files)
+        self.assertEqual(self.problems(), [
+            ("NAV", "SCR-FEE-02's Goes to names SCR-FEE-01, but SCR-FEE-01's Comes from (%s) doesn't "
+                    "name SCR-FEE-02" % list_file)])
+
+    def test_assumed_is_only_for_assumed_questions(self):
+        self.base()
+        self.write("domain/glossary.md", "# Glossary\n\n> Step 1 · Last updated: 11-Dec-2026\n\n"
+                   "| Word | Meaning | Source |\n|----|----|----|\n"
+                   "| Late fee | ₹100 a week | Assumed (Q-01) |\n")
+        self.assertEqual(self.problems(), [
+            ("ASSUMED", "Assumed (Q-01) is written here, but Q-01 is still ⏳ Pending: write "
+                        "(not decided: Q-01)")])
+        self.write("requirements/open-questions.md", QUESTIONS_HEAD
+                   + "| Q-01 | Part weeks? | Money | F-FEE-01 | Director | 🟡 Medium | 🟠 Assumed | — "
+                     "| Step 2 |\n")
         self.assertEqual(self.problems(), [])
 
 

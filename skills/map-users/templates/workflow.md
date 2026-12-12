@@ -18,7 +18,7 @@
 | <Booked> | <Completed> | <The visit is finished> | <Doctor> | <F-APT-04> | <—> | <The bill is made (F-BIL-01)> | <SRS §4.4> |
 | <Booked> | <Cancelled> | <Not paid within 2 hours> | <System> | <F-APT-06> | <BR-05> | <The slot is free again> | <SRS §4.3> |
 
-- **Who:** a role from `docs/roles.md`, or `System` when time or another event makes the move. The role must have ✅ for the move's feature in the permissions table. Not decided yet: `(not decided: Q-NN)`.
+- **Who:** a role from `docs/roles.md`, or `System` when time or another event makes the move. The role must have ✅ for the move's feature in the permissions table. Not decided yet: `(not decided: Q-NN)`. One role decided and others not: `<Role> (others not decided: Q-NN)`. Notes go in brackets: outside them, only role names.
 - **Rules:** the `BR-` rules that must hold, such as a limit, a deadline or an approval.
 - **Happens by itself:** messages sent and records made or changed, with their feature IDs.
 

@@ -16,6 +16,8 @@ ways. This script lists:
              doesn't match the features listed under it
   DROPPED    another file still names a question that was dropped or merged
              into another one: it should name the question it went to
+  ASSUMED    "Assumed (Q-NN)" written for a question that is still ⏳ Pending:
+             an open decision is written "(not decided: Q-NN)"
 
 Once step 3 has written roles.md, it also lists:
 
@@ -47,6 +49,8 @@ Once step 4 has written screens/, it also lists:
              a menu entry for a screen the role can't open
   ROLE       also a role that a screen's "Who can open", a button's "Who sees
              it" or a menu names, but roles.md doesn't define
+  NAV        screen A's "Goes to" names screen B, but B's "Comes from" doesn't
+             name A (or the other way round)
 
 An item is defined by a row of a table whose first header cell is "ID"
 (business rules, legal rules, features, NFRs, open questions). A screen is
@@ -100,6 +104,10 @@ SCREEN_TITLE_RE = re.compile(r"(~~)?(SCR-[A-Z]{3}-\d{2,})(?![\w-])")
 EVERYONE = {"anyone", "every role"}
 BASIC_INFO = ("Features", "Records", "Who can open", "Status")
 DASHES = ("—", "–", "-")
+# "Assumed (Q-07)", "Assumed (Q-53, Q-81)": the Source of a guess.
+ASSUMED_RE = re.compile(r"\bassumed\s*\(([^)]*)\)", re.IGNORECASE)
+# "- Comes from: the menu (Fees)", "- **Goes to:** SCR-FEE-02 ...": a screen's Navigation lines.
+NAV_RE = re.compile(r"[-*]?\s*\**\s*(comes from|goes to)\s*:?\s*\**\s*:?", re.IGNORECASE)
 
 
 def split_row(line):
@@ -208,6 +216,8 @@ class Docs:
         self.matrix_roles = []  # (name, file, line): the role columns of the permissions tables
         self.moves = []         # (file, line, "Who" cell, feature IDs): the workflows' moves
         self.dropped = set()    # question IDs whose Status is ❌ Dropped
+        self.pending = set()    # question IDs whose Status is ⏳ Pending
+        self.assumed = []       # (question ID, file, line): each "Assumed (Q-NN)"
         self.sees_roles = []    # (name, file, line): the role columns of the "Who sees what" table
         self.records = []       # (name, file, line, {role in lower case: cell}): its rows
         self.undecided = {}     # feature ID -> the roles with a ? in its permissions row
@@ -249,7 +259,8 @@ class Docs:
         # A screen file: screens/SCR-APT-01-book-appointment.md (not the index, not a subfolder).
         screen = None
         if in_screens and rel != SCREENS_INDEX and "/" not in rel[len(SCREENS_DIR) + 1:]:
-            screen = {"file": rel, "line": 1, "id": None, "struck": False, "info": {}, "buttons": []}
+            screen = {"file": rel, "line": 1, "id": None, "struck": False, "info": {}, "buttons": [],
+                      "comes from": {}, "goes to": {}}
         start = len(self.mentions)
         section = None          # the index's "## ..." section, in lower case
         menu = None             # the role whose menu is being read
@@ -283,6 +294,9 @@ class Docs:
                 continue
             if in_history or stripped.startswith(">"):
                 continue
+            for match in ASSUMED_RE.finditer(stripped):
+                self.assumed.extend((found, rel, number) for found in ids_in(match.group(1))
+                                    if kind(found) == "Q")
             if stripped.startswith("|"):
                 if header is None:
                     raw = split_row(stripped)
@@ -313,6 +327,12 @@ class Docs:
             if menu is not None:
                 self.menus[menu][3].extend((found_id, number) for found_id in found
                                            if kind(found_id) == "SCR")
+            nav = NAV_RE.match(stripped) if screen is not None else None
+            if nav:
+                links = screen[nav.group(1).lower()]
+                for found_id in found:
+                    if kind(found_id) == "SCR":
+                        links.setdefault(found_id, number)
         if screen is not None:
             self.define_screen(screen, start)
 
@@ -398,6 +418,8 @@ class Docs:
             dropped = kind(item) == "Q" and "status" in header and "❌" in column("status")
             if dropped:
                 self.dropped.add(item)
+            elif kind(item) == "Q" and "status" in header and "⏳" in column("status"):
+                self.pending.add(item)
             self.defs[item] = (rel, number, text, "~~" in cells[0] or dropped)
             if kind(item) == "BR" and "applies to" in header:
                 self.rule_rows[item] = column("applies to")
@@ -453,6 +475,11 @@ def check(root):
             problems.append((rel, number, "DROPPED",
                              "%s was dropped (%s:%d), but it is still named here: name the question "
                              "it went to" % (item, docs.defs[item][0], docs.defs[item][1])))
+    for item, rel, number in docs.assumed:
+        if item in docs.pending:
+            problems.append((rel, number, "ASSUMED",
+                             "Assumed (%s) is written here, but %s is still ⏳ Pending: write "
+                             "(not decided: %s)" % (item, item, item)))
     for item, (rel, number, text, removed) in sorted(docs.defs.items()):
         if removed:
             continue
@@ -537,7 +564,8 @@ def check_roles(docs):
         for name in role_names(who):
             if name.lower() not in known:
                 problems.append((rel, number, "ROLE",
-                                 "Who names %s, but %s doesn't define it" % (name, ROLES_FILE)))
+                                 "Who names %s, but %s doesn't define it (notes go in brackets)"
+                                 % (name, ROLES_FILE)))
     for feature, rel, number, first_line in docs.matrix_dupes:
         problems.append((rel, number, "MATRIX",
                          "%s has a second row in the permissions tables (the first is on line %d)"
@@ -587,7 +615,7 @@ def info_line(screen, label):
 
 
 def check_screens(docs):
-    """The SCREEN, REACH, OPEN and ROLE checks of the screens, once step 4 has written screens/."""
+    """The SCREEN, NAV, REACH, OPEN and ROLE checks of the screens, once step 4 has written screens/."""
     problems = []
     for rel, number in docs.untitled:
         problems.append((rel, number, "SCREEN",
@@ -642,6 +670,14 @@ def check_screens(docs):
         if differ:
             problems.append((r_rel, r_line, "SCREEN", "%s: this row and its file (%s:%d) differ in %s"
                              % (item, rel, number, ", ".join(differ))))
+    for item, screen in sorted(live.items()):
+        for here, there in (("goes to", "comes from"), ("comes from", "goes to")):
+            for other, line in sorted(screen[here].items()):
+                if other == item or other not in live or item in live[other][there]:
+                    continue
+                problems.append((screen["file"], line, "NAV", "%s's %s names %s, but %s's %s (%s) "
+                                 "doesn't name %s" % (item, here.capitalize(), other, other,
+                                                      there.capitalize(), live[other]["file"], item)))
     for name, rel, number, entries in [docs.menus[key] for key in sorted(docs.menus)]:
         for item, line in entries:
             if item in docs.screens and docs.screens[item]["removed"]:

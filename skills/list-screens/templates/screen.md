@@ -20,8 +20,8 @@
 ## 3. Fields
 | Field | Type | Required | Validation | Source | DB Column |
 |-------|------|----------|------------|--------|-----------|
-| <Date> | <Filter: Date> | <Yes> | <Today, unless another day is chosen> | <SRS §4.3> | — |
-| <Doctor> | <Filter: Dropdown> | <No> | <Only active doctors> | <SRS §4.3> | — |
+| <Date> | <Filter: Date> | — | <Today, unless another day is chosen> | <SRS §4.3> | — |
+| <Doctor> | <Filter: Dropdown> | — | <Only active doctors> | <SRS §4.3> | — |
 | <Time> | <Column> | — | — | <SRS §4.3> | — |
 | <Patient> | <Column> | — | — | <SRS §4.3> | — |
 | <Stage> | <Column> | — | — | <docs/workflows/appointment.md> | — |

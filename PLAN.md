@@ -122,7 +122,8 @@ Each step runs on the model and effort its work needs, to save your usage, and t
 - Reminds you of the screens people forget: login, forgot/change password, user accounts, master lists, settings, and a home screen for each role. Dashboards, reports and "My profile" that no source asks for are proposed in a question, not added
 - Items that aren't screens (messages, automatic jobs, documents such as receipts, links with other systems) are listed under "Not screens"
 - The menu for each role
-- Checks: every workflow move made by a role is a button; nobody sees a button they may not use or a record they may not see. `scripts/check_links.py` checks that every role reaches each feature it may use on a screen it can open, that buttons and menus follow the permissions table and "Who sees what", and that each screen file matches its index row
+- Screens that show the same records to the same roles with only another filter or view are one screen; a feature needs a button only when pressing something does it; a feature nobody has asked for yet, and a move whose outcome isn't decided, get a question, not a screen or made-up behaviour
+- Checks: every workflow move made by a role is a button; nobody sees a button they may not use or a record they may not see. `scripts/check_links.py` checks that every role reaches each feature it may use on a screen it can open, that buttons and menus follow the permissions table and "Who sees what", that each screen file matches its index row, and that "Goes to" and "Comes from" agree between screens
 
 ### 5. Database design — `/sam:design-db`
 - One md file per table (or per collection, for MongoDB)
@@ -698,7 +699,7 @@ Each phase: build the skills, each with its reviewer agent → review them → t
 
 - [x] **Plan:** this file
 - [x] **Phase A, foundation:** `init`, `learn-domain`, `read-srs`, `status`, with a reviewer agent for steps 1 and 2 (built, reviewed, and tested on a practice SRS as PDF and as Word)
-- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens` (built 12-Dec-2026, with its reviewer; not tested yet)
+- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens` (built and tested 12-Dec-2026, with its reviewer; fixes from the test added the same day)
 - [ ] **Phase C, data:** `design-db`, `define-apis`
 - [ ] **Phase D, design:** `build-mockup`, `review-screen`
 - [ ] **Phase E, build:** `build-screen` (with its tests)
