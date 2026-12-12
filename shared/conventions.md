@@ -81,7 +81,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Role | Title Case, singular; the name is its ID | `Receptionist` | `docs/roles.md` |
 | Workflow | One file per entity that moves through stages, named after the entity in lower case with hyphens | `FeePayment` → `fee-payment.md` | `docs/workflows/` |
 | Stage | The words the sources use, in Title Case | `Booked`, `Partly Paid` | the entity's workflow file |
-| Screen | `SCR-<MODULE>-<NN>` | `SCR-APT-01` | `docs/screens/` |
+| Screen | `SCR-<MODULE>-<NN>` | `SCR-APT-01` | its own file in `docs/screens/`, named after its ID and name: `SCR-APT-01-book-appointment.md` |
 | Change request | `CR-<NNN>` | `CR-001` | `docs/change-requests/` |
 
 - Entities are named in singular PascalCase, such as `Appointment`; the name is their ID. Use the full words, not a short form: `GoodsReceiptNote`, not `GRN` (the glossary explains GRN).
@@ -104,6 +104,8 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Legal rules | ⏳ To check · ✅ Confirmed · ❌ Not applicable |
 | Removed items | `❌ Removed: <reason>` in the row's Source column; the other cells struck through (`~~F-APT-03~~`) |
 | Screens | 📝 Draft → 🗄️ DB Mapped → 🔌 APIs Defined → 🟡 Mockup Ready → ✅ Approved → 🔨 In Dev → 🧪 Testing → 🎉 Done |
+| Screen kinds | List · Form · Details · Dashboard · Report · Wizard · Other |
+| Who can open a screen | Role names · `Anyone` (before login) · `Every role` (every logged-in user) |
 | Bug priority | 🔴 High · 🟡 Medium · 🟢 Low |
 | Bug status | 🐞 Open · 🔧 Fixed (to test again) · ✅ Closed. Open = not ✅ Closed |
 | Change request status | ⏳ Waiting for decision · ✅ Approved · 🔨 In progress · 🎉 Done · ⏸️ Later · ❌ Rejected. Open = ⏳, ✅ or 🔨 |

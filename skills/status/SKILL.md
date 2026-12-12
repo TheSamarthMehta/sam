@@ -16,7 +16,7 @@ This skill is **read-only. Never create, change or delete any file.**
 3. Read `docs/project.md`: the project name, the Step Progress table and the People table.
 4. Read whichever of these exist, and skip the rest without comment:
    - `docs/requirements/open-questions.md`: it has one table per section (General, then one per module). Count the questions in all its tables by status, and the ⏳ Pending ones by priority and by "Ask to" (use the "Ask to" values as they are written, such as `Owner (Mr. Shah)`).
-   - For a 🔄 Working step 1: the "How this file was made" table at the end of `docs/domain/overview.md`. For a 🔄 Working step 2: the "Read so far" and "Review" lines of `docs/requirements/srs-coverage.md`, and whether its "Step 1 check" table has rows. For a 🔄 Working step 3: the "Done so far" and "Review" lines of `docs/roles.md`.
+   - For a 🔄 Working step 1: the "How this file was made" table at the end of `docs/domain/overview.md`. For a 🔄 Working step 2: the "Read so far" and "Review" lines of `docs/requirements/srs-coverage.md`, and whether its "Step 1 check" table has rows. For a 🔄 Working step 3: the "Done so far" and "Review" lines of `docs/roles.md`. For a 🔄 Working step 4: the same lines of `docs/screens/_index.md`.
    - `docs/screens/_index.md`: count the screens by status.
    - the Bugs sections of the files in `docs/screens/`: count the open bugs by priority.
    - `docs/change-requests/_index.md`: count the change requests by status.
@@ -30,7 +30,7 @@ This skill is **read-only. Never create, change or delete any file.**
    - A file in `docs/requirements/srs/` has no text copy next to it (no `<name>.extracted.md` and no `<name>.extracted/` folder) while step 1 or 2 is ✅ Done. Ignore `*.extracted.md` files, `*.old-*` files, the `samples/` folder (the business's papers) and the `.extracted/` and `.media/` folders: "A new SRS was added. Run `/sam:learn-domain`, then `/sam:read-srs`, to include it."
 6. Work out the next action: the first step that isn't ✅ Done. Give its command, and say:
    - ⏳ Waiting: "start it".
-   - 🔄 Working, with its work finished but not approved (step 0: no `<...>` blanks are left in `docs/project.md`, and the standards files it lists exist; step 1: every row of "How this file was made" is ✅; step 2: "Read so far: All", the "Step 1 check" has rows, and the "Review" line is ✅; step 3: "Done so far: All" and the "Review" line is ✅): "review and approve". Its line in the report says "waiting for your approval".
+   - 🔄 Working, with its work finished but not approved (step 0: no `<...>` blanks are left in `docs/project.md`, and the standards files it lists exist; step 1: every row of "How this file was made" is ✅; step 2: "Read so far: All", the "Step 1 check" has rows, and the "Review" line is ✅; step 3: "Done so far: All" and the "Review" line is ✅ in `docs/roles.md`; step 4: the same in `docs/screens/_index.md`): "review and approve". Its line in the report says "waiting for your approval".
    - 🔄 Working otherwise: "continue it". Its line in the report says how far it got, for example "read §1–§3.1 (pages 1–8 of 16)", "interview: topics 1–3 done" or "permissions: ADM, BAT, FEE".
 7. Show the report.
 

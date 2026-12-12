@@ -117,12 +117,12 @@ Each step runs on the model and effort its work needs, to save your usage, and t
 - Tested on the practice SRS on 11-Dec-2026 (7 roles, 129 permission rows, 8 workflows, approved). Its findings added "Who sees what", the "Not decided" list, the rule for an SRS that disagrees with itself, and the question limits of rules §10
 
 ### 4. Screen list — `/sam:list-screens`
-- One md file per screen (template in 7.2)
-- Grouped by module and role
-- Reminds you of the screens people forget: login, forgot/change password, profile, dashboards, masters, reports, settings
-- Items that aren't screens: SMS/email templates, automatic jobs, exports
-- The main fields of every screen
+- One md file per screen (template in 7.2), from the features, the permissions and the workflows: who can open it, the records it shows, the main fields, the buttons (each with its feature, the roles that see it and the rules it checks), the role differences, the messages and the navigation
+- An index, `docs/screens/_index.md`: every screen and its status, one table per module
+- Reminds you of the screens people forget: login, forgot/change password, user accounts, master lists, settings, and a home screen for each role. Dashboards, reports and "My profile" that no source asks for are proposed in a question, not added
+- Items that aren't screens (messages, automatic jobs, documents such as receipts, links with other systems) are listed under "Not screens"
 - The menu for each role
+- Checks: every workflow move made by a role is a button; nobody sees a button they may not use or a record they may not see. `scripts/check_links.py` checks that every role reaches each feature it may use on a screen it can open, that buttons and menus follow the permissions table and "Who sees what", and that each screen file matches its index row
 
 ### 5. Database design — `/sam:design-db`
 - One md file per table (or per collection, for MongoDB)
@@ -228,7 +228,7 @@ docs/
   workflows/
     appointment.md
   screens/
-    _index.md                   ← every screen + its status
+    _index.md                   ← every screen + its status, what isn't a screen, each role's menu
     SCR-APT-01-book-appointment.md
     SCR-APT-01/                 ← screenshots
   database/
@@ -333,34 +333,39 @@ An appointment and billing system for a city hospital, for patients, doctors and
 
 ### 7.2 Screen — `docs/screens/SCR-XXX-NN-name.md`
 
+Step 4 writes sections 1–8 and 10, with the DB Column `—` and "Step N fills this" in sections 9 and 11–14. Steps 5–8 fill in the rest: the example shows them filled.
+
 ```markdown
 # SCR-APT-01: Book Appointment
 
 > Step 4 · Last updated: 14-Dec-2026
 
 ## 1. Basic Info
-| Item          | Value                   |
-|---------------|-------------------------|
-| Module        | APT (Appointments)      |
-| Features      | F-APT-01                |
-| Status        | 📝 Draft                |
-| Source        | SRS §4.2                |
-| Who can open  | Patient, Receptionist   |
+| Item         | Value                 |
+|--------------|-----------------------|
+| Module       | APT (Appointments)    |
+| Kind         | Form                  |
+| Features     | F-APT-01              |
+| Records      | Appointment, Patient  |
+| Who can open | Patient, Receptionist |
+| Device       | Both                  |
+| Status       | 📝 Draft              |
+| Source       | SRS §4.2              |
 
 ## 2. Purpose
 Patient or receptionist books an appointment with a doctor.
 
 ## 3. Fields
-| Field     | Type      | Required | Validation           | DB Column                       |
-|-----------|-----------|----------|----------------------|---------------------------------|
-| Patient   | Search    | Yes      | Must exist           | appointments.patient_id         |
-| Doctor    | Dropdown  | Yes      | Only active doctors  | appointments.doctor_id          |
-| Date      | Date      | Yes      | Today to +30 days    | appointments.appointment_date   |
+| Field   | Type     | Required | Validation                | Source   | DB Column                     |
+|---------|----------|----------|---------------------------|----------|-------------------------------|
+| Patient | Search   | Yes      | Must exist                | SRS §4.2 | appointments.patient_id       |
+| Doctor  | Dropdown | Yes      | Only active doctors       | SRS §4.2 | appointments.doctor_id        |
+| Date    | Date     | Yes      | Today to +30 days (BR-03) | BR-03    | appointments.appointment_date |
 
 ## 4. Buttons
-| Button | Who sees it           | What happens              |
-|--------|-----------------------|---------------------------|
-| Book   | Patient, Receptionist | Status → Booked, SMS sent |
+| Button | Who sees it           | What happens                                  | Feature  | Rules |
+|--------|-----------------------|-----------------------------------------------|----------|-------|
+| Book   | Patient, Receptionist | (start) → Booked; an SMS goes out (F-APT-05)  | F-APT-01 | BR-01 |
 
 ## 5. Role Differences
 - Patient: Patient field is filled with self and can't be changed
@@ -386,11 +391,8 @@ Patient or receptionist books an appointment with a doctor.
 | POST /api/appointments     | Book button         |
 
 ## 10. Open Questions
-Kept in `docs/requirements/open-questions.md`; this list only points to them.
-
-| ID   | Question                                  | Status     |
-|------|-------------------------------------------|------------|
-| Q-14 | Can a patient book for a family member?   | ⏳ Pending |
+The questions live in `docs/requirements/open-questions.md`; this list only points to them.
+- Q-14: Can a patient book for a family member?
 
 ## 11. Mockup & Approval
 - Mockup route: /mockups/SCR-APT-01
@@ -423,7 +425,7 @@ Kept in `docs/requirements/open-questions.md`; this list only points to them.
 | # | Bug | Found by | Priority | Status |
 |---|-----|----------|----------|--------|
 
-## 15. Change History
+## Change History
 | Date        | Change  | Reason |
 |-------------|---------|--------|
 | 14-Dec-2026 | Created | Step 4 |
@@ -656,10 +658,10 @@ sam/
     map-users/
       SKILL.md
       templates/              ← roles, workflows-index, workflow
-    list-screens/             ← later phases, like the rest below
+    list-screens/
       SKILL.md
-      templates/screen.md
-    design-db/
+      templates/              ← screens-index, screen
+    design-db/                ← later phases, like the rest below
       SKILL.md
       templates/table.md
     define-apis/
@@ -678,8 +680,8 @@ sam/
     learn-domain-reviewer.md  ← step 1
     read-srs-reviewer.md      ← step 2
     map-users-reviewer.md     ← step 3
-    list-screens-reviewer.md  ← step 4 (later phases, like the rest below)
-    design-db-reviewer.md     ← step 5: the 6 database checks
+    list-screens-reviewer.md  ← step 4
+    design-db-reviewer.md     ← step 5: the 6 database checks (later phases, like the rest below)
     define-apis-reviewer.md   ← step 6
     build-mockup-reviewer.md  ← step 7: compares each screen with its md file, takes screenshots
     build-screen-reviewer.md  ← step 8: checks the code
@@ -696,7 +698,7 @@ Each phase: build the skills, each with its reviewer agent → review them → t
 
 - [x] **Plan:** this file
 - [x] **Phase A, foundation:** `init`, `learn-domain`, `read-srs`, `status`, with a reviewer agent for steps 1 and 2 (built, reviewed, and tested on a practice SRS as PDF and as Word)
-- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens`
+- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens` (built 12-Dec-2026, with its reviewer; not tested yet)
 - [ ] **Phase C, data:** `design-db`, `define-apis`
 - [ ] **Phase D, design:** `build-mockup`, `review-screen`
 - [ ] **Phase E, build:** `build-screen` (with its tests)
