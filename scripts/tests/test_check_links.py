@@ -47,12 +47,13 @@ HISTORY = ("\n## Change History\n| Date | Change | Reason |\n|------|--------|--
 ROLES_TABLE = (
     "# Roles and Permissions\n\n> Step 3 · Last updated: 11-Dec-2026\n> Review: ⏳ Not yet\n\n"
     "## Roles\n"
-    "| Role | Who they are | Main work | Sees | Device | Users now | In 3 years | Online at once "
-    "| Source |\n|----|----|----|----|----|----|----|----|----|\n"
-    "| Accountant | Office accounts staff | Fees and receipts | All records | Desktop | 1 | 2 | 1 "
-    "| User |\n"
-    "| Director | The owner | Approvals | All records | Both | 1 | 1 | 1 | User |\n\n"
+    "| Role | Who they are | Main work | Device | Users now | In 3 years | Online at once "
+    "| Source |\n|----|----|----|----|----|----|----|----|\n"
+    "| Accountant | Office accounts staff | Fees and receipts | Desktop | 1 | 2 | 1 | User |\n"
+    "| Director | The owner | Approvals | Both | 1 | 1 | 1 | User |\n\n"
     "**Totals:** 2 users now; at most 2 online at the same time.\n\n"
+    "## Who sees what\n| Record | Accountant | Director | Source |\n|----|----|----|----|\n"
+    "| FeePayment | All | All | User |\n\n"
     "## Permissions\n\n### FEE — Fees\n"
 )
 PERMISSIONS_HEAD = ("| Feature | Accountant | Director | Scope | Source |\n"
@@ -293,7 +294,7 @@ class CheckLinksTest(unittest.TestCase):
     def test_role_defined_twice(self):
         self.base(used_by="Accountant")
         self.write("roles.md", ROLES_TABLE.replace(
-            "| Director | The owner", "| Accountant | Again | x | x | x | 1 | 1 | 1 | User |\n"
+            "| Director | The owner", "| Accountant | Again | x | x | 1 | 1 | 1 | User |\n"
                                      "| Director | The owner") + PERMISSIONS_HEAD
                    + "| F-FEE-01 Late fee | ✅ | — | | SRS §3.4 |\n")
         self.assertEqual(self.labels(), ["DUPLICATE"])
@@ -316,6 +317,43 @@ class CheckLinksTest(unittest.TestCase):
                    WORKFLOW_HEAD + "| Due | Paid | Fee taken | Clerk | F-FEE-01 | BR-01 | — | User |\n")
         self.assertEqual(self.problems(), [
             ("ROLE", "Who names Clerk, but roles.md doesn't define it")])
+
+    def test_who_sees_what_needs_roles_and_entities(self):
+        self.base(used_by="Accountant")
+        self.write("domain/entities.md", "# Entities\n\n## FeePayment\n- **What it is:** A fee paid.\n"
+                                         "- **Rules:** BR-01\n")
+        self.roles()
+        self.assertEqual(self.problems(), [])
+        self.write("roles.md", ROLES_TABLE.replace("| Record | Accountant | Director |",
+                                                   "| Record | Accountant | Cashier |")
+                   .replace("| FeePayment | All", "| Fee book | All") + PERMISSIONS_HEAD
+                   + "| F-FEE-01 Late fee | ✅ | — | | SRS §3.4 |\n")
+        self.assertEqual(self.problems(), [
+            ("ROLE", "the Who sees what table has a column Cashier, but the Roles table doesn't define it"),
+            ("SEES", "the Who sees what table has a row Fee book, but entities.md doesn't define it")])
+
+    # ---- dropped questions ----
+
+    def questions(self, rows):
+        self.write("requirements/open-questions.md", QUESTIONS_HEAD + rows)
+
+    def test_a_dropped_question_named_elsewhere_is_reported(self):
+        self.base(feature_links="BR-01, Q-01, Q-02")
+        self.questions("| Q-01 | Part weeks? | Money | — | Director | 🟡 Medium | ❌ Dropped "
+                       "| Merged into Q-02, item 1 | Step 2 |\n"
+                       "| Q-02 | 1) Part weeks? (was Q-01) | Money | F-FEE-01 | Director | 🟡 Medium "
+                       "| ⏳ Pending | — | Step 2 |\n")
+        self.assertEqual(self.problems(), [
+            ("DROPPED", "Q-01 was dropped (requirements/open-questions.md:9), but it is still named here: "
+                        "name the question it went to")])
+
+    def test_a_dropped_question_needs_no_link_back(self):
+        self.base(feature_links="BR-01, Q-02")
+        self.questions("| Q-01 | Part weeks? | Money | F-FEE-01 | Director | 🟡 Medium | ❌ Dropped "
+                       "| Merged into Q-02 | Step 2 |\n"
+                       "| Q-02 | Part weeks? | Money | F-FEE-01 | Director | 🟡 Medium | ⏳ Pending | — "
+                       "| Step 2 |\n")
+        self.assertEqual(self.problems(), [])
 
 
 if __name__ == "__main__":

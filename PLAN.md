@@ -102,7 +102,7 @@ Each step runs on the model and effort its work needs, to save your usage, and t
 ### 2. Requirements — `/sam:read-srs`
 - Reads the SRS (PDF, Word or md) part by part, saving as it goes
 - Modules → features, each linked to its rules and questions (both ways, checked by `scripts/check_links.py`)
-- **Unclear or missing points → questions for the client** (the most valuable part), filtered to about 25 new ones, with safe defaults marked "(assumed)"; each question names who can answer it. Since the 11-Dec test, questions follow rules §10: nothing the SRS or the setup already answers, no money, tax or approval decision assumed, and one question with numbered items instead of many of the same shape
+- **Unclear or missing points → questions for the client** (the most valuable part), about 40 in all steps together, with safe defaults marked "(assumed)"; each question names who can answer it. Questions follow rules §10: nothing the SRS or the setup already answers, no money, tax or approval decision assumed (technical targets may be), one question with numbered items instead of many of the same shape, also across steps, and a list of guesses confirmed in one go
 - Non-functional requirements with measurable targets: speed, security, devices, constraints
 - A coverage check: every requirement of the SRS, and everything from step 1, has somewhere to go
 
@@ -112,8 +112,9 @@ Each step runs on the model and effort its work needs, to save your usage, and t
 - **User count:** total users, and users online at the same time
 - **Workflows:** everything that moves through stages (Appointment, Bill, Leave request, …), with a flow diagram for each
 - For every move: who does it (a role from the table above), and what happens automatically (SMS sent, bill created, …)
-- Files: `docs/roles.md` (roles, users, and one permissions table per module: ✅ may · — may not · ? not decided) and `docs/workflows/` (an index, and one file per entity: stages, moves, a Mermaid diagram, and what must never happen)
-- Checks: money, approvals, deleting and seeing others' records are never guessed; separation of duties (who takes money isn't the only one who can refund it); every stage can be reached and left; each move's role may use its feature. `scripts/check_links.py` checks that every role exists, that every feature has a permissions row matching its "Used by", and the moves
+- Files: `docs/roles.md` (roles, users, who sees which records, and one permissions table per module: ✅ may · — may not · ? not decided) and `docs/workflows/` (an index, and one file per entity: stages, moves, a Mermaid diagram, what must never happen, and what isn't decided yet)
+- Checks: money, approvals, deleting and seeing others' records are never guessed; separation of duties (who takes money isn't the only one who can refund it); every stage can be reached and left; each move's role may use its feature. `scripts/check_links.py` checks that every role exists, that every feature has a permissions row matching its "Used by", the moves, and that "Who sees what" names real roles and entities
+- Tested on the practice SRS on 11-Dec-2026 (7 roles, 129 permission rows, 8 workflows, approved). Its findings added "Who sees what", the "Not decided" list, the rule for an SRS that disagrees with itself, and the question limits of rules §10
 
 ### 4. Screen list — `/sam:list-screens`
 - One md file per screen (template in 7.2)
@@ -695,7 +696,7 @@ Each phase: build the skills, each with its reviewer agent → review them → t
 
 - [x] **Plan:** this file
 - [x] **Phase A, foundation:** `init`, `learn-domain`, `read-srs`, `status`, with a reviewer agent for steps 1 and 2 (built, reviewed, and tested on a practice SRS as PDF and as Word)
-- [ ] **Phase B, users & screens:** `map-users` (built 11-Dec-2026, with its reviewer), `list-screens`
+- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens`
 - [ ] **Phase C, data:** `design-db`, `define-apis`
 - [ ] **Phase D, design:** `build-mockup`, `review-screen`
 - [ ] **Phase E, build:** `build-screen` (with its tests)

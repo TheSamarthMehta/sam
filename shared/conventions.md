@@ -100,6 +100,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Applied answers | An Answer that sam has put into the documents ends with "→ applied to <IDs> on <date>" |
 | Feature priority | Must · Should · Could |
 | Permissions (`docs/roles.md`) | ✅ may do it · — may not · ? not decided (its question is in the row's Source) |
+| Who sees what (`docs/roles.md`) | All · Own <what> (`Own batches`, `Own child`) · — none · ? not decided |
 | Legal rules | ⏳ To check · ✅ Confirmed · ❌ Not applicable |
 | Removed items | `❌ Removed: <reason>` in the row's Source column; the other cells struck through (`~~F-APT-03~~`) |
 | Screens | 📝 Draft → 🗄️ DB Mapped → 🔌 APIs Defined → 🟡 Mockup Ready → ✅ Approved → 🔨 In Dev → 🧪 Testing → 🎉 Done |

@@ -20,7 +20,7 @@ Goal: decide **who may do what** in the new system, and **how each thing moves f
 6. Set step 3 to 🔄 Working in `docs/project.md`.
 7. Tell the user (rules §9): "⚙️ Step 3 runs on Sonnet with high effort: matching every feature to the roles and mapping each workflow. Its reviewer runs on Sonnet too."
 
-**Save as you go** (rules §7). First create `docs/roles.md` from `${CLAUDE_SKILL_DIR}/templates/roles.md`. Save after each part: the roles, each interview round, each module's permissions table, each workflow. Then, last, update the "Done so far" line, for example "Roles · Interview · Permissions: ADM, BAT, FEE · Workflows: Admission". While the work goes on, `check_links.py` lists MATRIX problems for the modules not done yet: that is expected. At the end there must be none.
+**Save as you go** (rules §7). First create `docs/roles.md` from `${CLAUDE_SKILL_DIR}/templates/roles.md`. Save after each part: the roles, each interview round, the "Who sees what" table, each module's permissions table, each workflow. Then, last, update the "Done so far" line, for example "Roles · Interview · Who sees what · Permissions: ADM, BAT, FEE · Workflows: Admission". While the work goes on, `check_links.py` lists MATRIX problems for the modules not done yet: that is expected. At the end there must be none.
 
 ## 1. Roles → `docs/roles.md`
 
@@ -32,8 +32,7 @@ Find every role, then write the Roles table.
 - **Different rights, different roles.** If two people do the same job but need different rights (a "Senior Accountant" approves refunds, an "Accountant" doesn't), they are two roles.
 - **People who log in are roles.** People who only get messages or appear in records (patients who get an SMS, parents, students) are not: list them under "People who don't log in". If the SRS mentions a portal or an app for them, they are roles. If it's unclear, ask (section 2).
 - **The basics need a role.** Someone manages the user accounts, the settings and the master lists (`USR`, `SET`, `MST`). If the SRS doesn't say who, write the likely role with "(assumed)", and add it to the "who does what" question.
-- **Sees:** which records each role sees. A teacher who should see only their own batches, or a manager who sees only their branch: write it, or ask.
-- **Users and devices:** users now, in about 3 years, and the most online at the same time, from the SRS, `overview.md` (size) and the Capacity NFR. The totals must agree with the Capacity NFR; if they don't, it is a question. The device comes from the SRS, the Devices in `docs/project.md` and the Devices NFR.
+- **Users and devices:** users now, in about 3 years, and the most online at the same time, from the SRS, `overview.md` (size) and the Capacity NFR. Online at once can't be more than users now: a role with one person is 1. For people who log in by a link or an app, such as parents, estimate the number from the business's size (about 900 students → about 900 parents), marked "(assumed)". The totals must agree with the Capacity NFR; if they don't, it is a question. The device comes from the SRS, the Devices in `docs/project.md` and the Devices NFR.
 - **Don't invent a role.** A role no source names, such as an "Auditor", becomes a question that proposes it (rules §2, rule 7).
 
 ## 2. Interview the user
@@ -42,36 +41,41 @@ Ask only what the sources leave open (rules §10, rule 1). One topic per round, 
 
 1. **The roles:** show them, one line each ("Accountant: takes fees and prints receipts"). Ask (header `Roles`): "Are these all the roles that will log in?" → **Yes, that's all** / **Some are missing or wrong**. In the same round, ask about people for whom it's unclear whether they log in, for example "Will parents log in (an app or a website), or only get messages?"
 2. **How many users:** for each role whose numbers aren't in the sources: users now, in about 3 years, and the most online at the same time (header `Users`). Give ranges as options, the usual one for this size of business first, for example "1–2" / "3–5" / "6–10".
-3. **Who does what:** the ⏳ Pending questions about who may do something (step 2's "who does what" question, approvals, and the checks of section 3). Offer only the ones whose "Ask to" is the user, as `read-srs` does: "N questions are for you (H high priority). Answer some now?" → **Yes, high priority first** / **Later**. Ask each numbered item on its own (rules §10, rule 5), and stop when the user says.
-4. **Stages:** for each entity whose stages the sources don't give ("(step 3)" or "others: step 3" in `entities.md`), propose the usual stages for this kind of business, marked "(usual)", and ask (header `Stages`): **Yes, these stages** / **Change them**.
+3. **Who does what:** the questions about who does or may do something: step 2's "who does it" guesses (🟠 Assumed), the ⏳ Pending ones about approvals, money, deleting and seeing records, and the checks of section 3. Offer them as `read-srs` does, saying whom each is for (rules §10, rule 8): the user may know some answers for others. Ask a list of guesses as a whole first (rules §10, rule 5), and stop when the user says.
+4. **Stages:** for each entity whose stages the sources don't give ("(step 3)" or "others: step 3" in `entities.md`), propose the usual stages for this kind of business, marked "(usual)", and ask (header `Stages`): **Yes, these stages** / **Change them**. Stage names nobody confirmed stay "(assumed)": put them in one question, a numbered item per workflow (rules §10, rule 3).
 
 - The user can tell you **who does the work today**. A decision about who **may** do something in the new system, especially money, approvals, deleting and seeing other people's records, goes to the person who decides (rules §10, rule 2; "Who decides on the client side" in `overview.md`).
 - After each round, write the answers into `docs/roles.md` and `open-questions.md`, then update "Done so far".
 
-## 3. Permissions → `docs/roles.md`
+## 3. Who sees what, and permissions → `docs/roles.md`
 
-One table per module, in the order of `modules.md`, and one column per role. Every feature gets a row, also the ones only the system does (all —, Scope `System`). Write the feature's ID and its short name in the first cell: `F-FEE-03 Take a fee payment`.
+**Who sees what** comes first: one row per kind of record that people look up or open, by its entity name in `entities.md`, and one column per role. Leave out the short lists to choose from (such as `Course` or `PaymentMode`): every role may see them. In each cell: `All`, `Own <what>` (`Own batches`, `Own child`, `Own entries`), `—` (none), or `?` (not decided: its question is in Source). A cell needs a source, or the role clearly needs it for its main work: then write "(assumed)" and add it to the "who does it" question. Seeing records outside the role's own work (a teacher seeing other batches, a parent seeing other children, anyone but the accounts staff seeing fee records) is a decision: write `?` and ask (rules §10, rule 2).
 
-- **✅** may do it · **—** may not · **?** not decided: link its ⏳ Pending question in Source.
-- **Only what the work needs.** A ✅ needs a source (the SRS, a `BR-` rule, the user, an answered question), or the role clearly needs it for its main work: then the row's Source is `Assumed (Q-NN)`, and the row is a numbered item of one ⏳ Pending "who does what" question (rules §10, rule 3).
-- **Money, approvals, deleting and seeing other people's records are decisions** (rules §10, rule 2). Never give them a ✅ on a guess: write ? and ask.
+**Permissions:** one table per module, in the order of `modules.md`, and one column per role. Every feature gets a row, also the ones only the system does (all —, Scope `System`). Write the feature's ID and its short name in the first cell: `F-FEE-03 Take a fee payment`.
+
+- **✅** may do it · **—** may not · **?** not decided: its Source says `(not decided: Q-NN)`, the ⏳ Pending question that decides it.
+- **Only what the work needs.** A ✅ needs a source (the SRS, a `BR-` rule, the user, an answered question), or the role clearly needs it for its main work: then write ✅ (assumed), with the Source `Assumed (Q-NN)`, and add the row as a numbered item to the 🟠 Assumed "who does it" question (step 2's, if there is one: rules §10, rule 3).
+- **Money, approvals, deleting, and seeing what a role's row in "Who sees what" doesn't cover are decisions** (rules §10, rule 2). Money includes the settings that change it: fee amounts, tax rates, the payment gateway. Deleting includes erasing personal data. Never give them a ✅ on a guess: write ?, with the Source `(not decided: Q-NN)`, and add the row as a numbered item to one ⏳ Pending "who may" question for the person who decides.
+- **When the SRS disagrees with itself** about who does or sees something, for example its user summary says the owner sees "all reports" but its list of reports leaves the owner out of some: don't pick one. Write ? and add a question that quotes both places (rules §4).
 - **Follow every `BR-` rule of type Permission or Approval exactly.** "Only the Director approves special concessions" → only the Director has ✅ on that feature.
 - **Separation of duties** (for money and approvals): the role that asks for something shouldn't be the only one that approves it, and the role that takes money shouldn't be the only one that can cancel or refund it, unless a source says so. When the table breaks this, add the case as a numbered item to one question for the person who decides about money (rules §10, rule 3).
-- **Who sees what:** a feature that shows records (a list, a report, a dashboard) follows each role's "Sees". If a role sees less or more here, write it in Scope.
-- **Used by:** when a module's table is done, set each of its features' "Used by" in `modules.md` to the roles with a ✅, separated by commas, plus `System` if the system also does it by itself. Keep "(assumed)" after a role whose ✅ is assumed. A feature with a ? lists only its ✅ roles. Set the module's "Main users" in the Modules table to the roles that use it most. Step 2 left these for step 3 (rules §7), so this doesn't reopen step 2.
+- **Scope:** a feature that shows records (a list, a report, a dashboard) follows each role's row in "Who sees what". If a role sees less or more here, write it in Scope.
+- **One feature, two jobs:** when one feature covers two jobs that need different roles, such as recommending and approving, add a feature for the second job to its module in `modules.md` (with its Source, and the module's new feature count), narrow the first one's name to its own job, and give each its own row (rules §7, "Left for step 3").
+- **Used by:** when a module's table is done, set each of its features' "Used by" in `modules.md` to the roles with a ✅, by name and separated by commas (never "All users" or "All staff"), plus `System` if the system also does it by itself. Keep "(assumed)" after a role whose ✅ is assumed. A feature with a ? lists only its ✅ roles; one with no ✅ at all gets `—`. Set the module's "Main users" in the Modules table to the roles that use it most. Step 2 left these for step 3 (rules §7), so this doesn't reopen step 2.
 
 ## 4. Workflows → `docs/workflows/`
 
-A workflow for **every entity that moves through stages**: the entities with stages in `entities.md`, and anything else that clearly does, such as a request that is approved, a payment that can be refunded or an order that is delivered. Entities that are only added, changed or deactivated get no workflow: list them in the index.
+A workflow for **every entity that moves through stages**: the entities with stages in `entities.md`, and anything else that clearly does, such as a request that is approved, a payment that can be refunded or an order that is delivered. Entities that are only added, changed or deactivated get no workflow, even when `entities.md` gives them the stages Active and Inactive: list them in the index, and say who may switch them off, and whether they can be switched on again, in the permissions table or a question.
 
 Create `docs/workflows/_index.md` from `${CLAUDE_SKILL_DIR}/templates/workflows-index.md`, and one file per entity from `${CLAUDE_SKILL_DIR}/templates/workflow.md`, named after the entity in lower case with hyphens: `FeePayment` → `fee-payment.md`.
 
-- **Stages:** the stages the sources name, in their words, each with its Source. A stage the sources don't name: write it with "(assumed)" and a question, or ask in section 2. Mark the final stages.
+- **Stages:** the stages the sources name, in their words, each with its Source. A stage the sources don't name: propose it in section 2; if nobody confirms it, write it with "(assumed)" and its question. Mark the final stages.
 - **Moves:** every move from one stage to another, and the first one (from `(start)`). For each: what happens, **who** makes it (a role, or `System` for a timer or another event), the **feature** that does it, the **rules** that must hold, and what **happens by itself** (messages, records made or changed).
-- **The move's role must have ✅ for its feature** in the permissions table. A move the sources describe that has no feature: add the feature to its module in `modules.md` (Source: the SRS place), and give it a row in the permissions table. A move no source describes, such as reopening a closed record, is a question, not a new feature (rules §2, rule 7).
+- **The move's role must have ✅ for its feature** in the permissions table. A move the sources describe that has no feature: add the feature to its module in `modules.md` (Source: the SRS place), and give it a row in the permissions table. If who makes it isn't decided, its Who is `(not decided: Q-NN)` and its row has ?. A move no source describes, such as reopening a closed record, is a question, not a new feature (rules §2, rule 7).
+- **Not decided:** a move or a stage that depends on a business decision still ⏳ Pending, such as what happens when a payment fails (rules §10, rule 2), goes under "Not decided" with its question, not into the Moves table or the diagram. Don't draw the usual answer as if it were decided.
 - **Every stage can be reached** from the start, and every stage that isn't final has a way out. A stage nobody can leave is a dead end: ask.
 - **The way back:** for each stage, can it be cancelled, undone, reopened or corrected, and by whom? Where the sources don't say, ask: one question per workflow, a numbered item per stage. Write what must never happen under "Not allowed", with its rule or question.
-- **Time:** a move made by `System` needs its timing rule, a `BR-` rule of type Timing ("after 2 hours", "on the 10th"). No rule: ask.
+- **Time:** a move made by `System` needs the `BR-` rule that gives its time ("after 2 hours", "on the 10th"), whatever that rule's type. No rule: ask.
 - **Diagram:** a Mermaid `stateDiagram-v2` with exactly the moves of the Moves table: `From --> To: <what happens> (<who>)`. A stage name with spaces gets a short name: `state "Partly Paid" as PartlyPaid`.
 - **Stages line:** in `entities.md`, set the entity's Stages line to `see docs/workflows/<file>.md`. Step 1 left the stages for step 3 (rules §7), so this doesn't reopen step 1.
 - Fill in the index: one row per workflow, with its counts.
@@ -81,12 +85,14 @@ Create `docs/workflows/_index.md` from `${CLAUDE_SKILL_DIR}/templates/workflows-
 
 - [ ] Every role comes from a source, or is "(assumed)" with a question. No job has two role names, and `System` isn't a role.
 - [ ] Every role has users now, in 3 years, online at once and a device, or a question. The totals agree with the Capacity NFR, or there is a question.
+- [ ] "Who sees what" has a row for every record people look up, and every cell has a source, "(assumed)" with its question, or ?.
 - [ ] Every feature in `modules.md` that isn't removed has one row in the permissions tables, and its "Used by" names exactly its ✅ roles.
-- [ ] Every `BR-` rule of type Permission or Approval is followed. No money, approval, delete or "see others' records" permission is a guess: each has a source, or a ? with its question.
+- [ ] Every `BR-` rule of type Permission or Approval is followed. No money, approval, delete or "see others' records" permission is a guess: each has a source, or a ? with its question. Where the SRS disagrees with itself, there is a ? and a question.
 - [ ] The separation-of-duties checks are done, and each case that breaks them is in a question.
-- [ ] Every entity with stages has a workflow file. Every stage can be reached, and every stage that isn't final has a way out. Every move has who, a feature, its rules and what happens by itself. Every `System` move has its timing rule. Each diagram matches its Moves table.
+- [ ] Every entity with stages has a workflow file, except those only switched on and off. Every stage can be reached, and every stage that isn't final has a way out. Every move has who, a feature, its rules and what happens by itself. Every `System` move has its timing rule. Each diagram matches its Moves table. Moves that wait for a ⏳ Pending decision are under "Not decided", not in the diagram.
 - [ ] Every move's role has ✅ for the move's feature.
-- [ ] The questions follow rules §10, and this step added about 15 ⏳ Pending at most, or the summary says why there are more.
+- [ ] The questions follow rules §10: new items went into open questions of the same shape, an open decision says `(not decided: Q-NN)` and never `Assumed (Q-NN)`, and there are about 40 ⏳ Pending at most in all (rule 6), or the summary says why.
+- [ ] Every earlier file this step changed has a Change History row (`Step 3`) that names what changed: features added or split, "Used by", "Main users", Stages lines, questions.
 - [ ] `check_links.py` lists no problems (rules §2, rule 2).
 - [ ] "Done so far" says "All".
 
@@ -103,7 +109,7 @@ If the reviewer can't be started, write `✅ <date>: not reviewed (no second age
 
 ## 7. Finish
 
-Follow the approval protocol (rules §6). The counts line: roles; users now, in 3 years and online at once; permission rows with a ? ; workflows, stages and moves; and questions by status and priority. Among the other points, name the roles, and the permissions that are still ?.
+Follow the approval protocol (rules §6). The counts line: roles; users now, in 3 years and online at once; permission rows and "Who sees what" cells with a ?; workflows, stages and moves; and questions by status and priority. Among the other points, name the roles, and the permissions that are still ?.
 
 The step can be approved while questions are still open: a ? stays in the table, and later steps point to its question. Say this when you ask for approval.
 

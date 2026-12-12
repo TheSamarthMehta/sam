@@ -14,18 +14,25 @@ ways. This script lists:
              rule's "Applies to" doesn't name the entity (or the other way round)
   COUNT      the Modules table gives a module a number of features that
              doesn't match the features listed under it
+  DROPPED    another file still names a question that was dropped or merged
+             into another one: it should name the question it went to
 
 Once step 3 has written roles.md, it also lists:
 
   ROLE       a role that a feature's "Used by", a workflow's "Who" or a column
-             of the permissions tables names, but the Roles table doesn't define
+             of the permissions or "Who sees what" tables names, but the Roles
+             table doesn't define
   MATRIX     a feature with no row in the permissions tables, or whose "Used by"
              doesn't name exactly the roles that have a ✅ in its row
   MOVE       a workflow move made by a role that may not use the move's feature
+  SEES       a row of the "Who sees what" table that names no entity of
+             entities.md
 
 An item is defined by a row of a table whose first header cell is "ID"
 (business rules, legal rules, features, NFRs, open questions). Anywhere else,
-an ID only has to point to an item that exists.
+an ID only has to point to an item that exists. A struck-through item, and a
+question whose Status is "❌ Dropped", are kept as history: their own links
+need no link back.
 
 Three kinds of link need no link back:
   - between two items of the same kind ("see also": BR-07 -> BR-32)
@@ -155,6 +162,9 @@ class Docs:
         self.matrix_dupes = []  # (feature ID, file, line, first line)
         self.matrix_roles = []  # (name, file, line): the role columns of the permissions tables
         self.moves = []         # (file, line, "Who" cell, feature IDs): the workflows' moves
+        self.dropped = set()    # question IDs whose Status is ❌ Dropped
+        self.sees_roles = []    # (name, file, line): the role columns of the "Who sees what" table
+        self.records = []       # (name, file, line): the rows of the "Who sees what" table
 
     def files(self):
         for folder, dirs, names in os.walk(self.root):
@@ -198,7 +208,9 @@ class Docs:
                     raw = split_row(stripped)
                     header = [cell.lower() for cell in raw]
                     if rel == ROLES_FILE and header[0] == "feature":
-                        matrix = self.matrix_columns(rel, number, raw)
+                        matrix = self.role_columns(rel, number, raw, self.matrix_roles)
+                    elif rel == ROLES_FILE and header[0] == "record":
+                        self.role_columns(rel, number, raw, self.sees_roles)
                 elif not is_separator(stripped):
                     cells = split_row(stripped)
                     self.read_row(rel, number, header, cells)
@@ -224,6 +236,10 @@ class Docs:
                 self.role_dupes.append((name, rel, number, first[1], first[2]))
             elif name:
                 self.roles[name.lower()] = (name, rel, number)
+        if rel == ROLES_FILE and header[0] == "record" and cells:
+            name = " ".join(PAREN_RE.sub(" ", clean(cells[0])).split())
+            if name:
+                self.records.append((name, rel, number))
         if rel.startswith("workflows/") and "who" in header and "feature" in header:
             self.moves.append((rel, number, column("who"),
                                [found for found in ids_in(column("feature")) if kind(found) == "F"]))
@@ -242,22 +258,26 @@ class Docs:
             first = self.defs[item]
             self.duplicates.append((item, rel, number, first[0], first[1]))
         else:
-            self.defs[item] = (rel, number, text, "~~" in cells[0])
+            dropped = kind(item) == "Q" and "status" in header and "❌" in column("status")
+            if dropped:
+                self.dropped.add(item)
+            self.defs[item] = (rel, number, text, "~~" in cells[0] or dropped)
             if kind(item) == "BR" and "applies to" in header:
                 self.rule_rows[item] = column("applies to")
             if kind(item) == "F" and "used by" in header:
                 self.used_by[item] = (rel, number, column("used by"))
         self.mentions.extend((found_id, rel, number) for found_id in ids_in(text))
 
-    def matrix_columns(self, rel, number, raw):
-        """The role columns of a permissions table: the ones between "Feature" and "Scope" or "Source"."""
+    def role_columns(self, rel, number, raw, found):
+        """The role columns of a permissions or "Who sees what" table: the ones after the first,
+        up to "Scope" or "Source". Each is added to found, to check that it is a role."""
         columns = []
         for index, cell in enumerate(raw[1:], 1):
             name = clean(cell)
             if name.lower() in ("scope", "source"):
                 break
             columns.append((index, name))
-            self.matrix_roles.append((name, rel, number))
+            found.append((name, rel, number))
         return columns
 
     def read_permissions(self, rel, number, columns, cells):
@@ -280,9 +300,16 @@ def check(root):
                          "%s is defined twice (also in %s:%d)" % (item, first_rel, first_line)))
     seen = set()
     for item, rel, number in docs.mentions:
-        if item not in docs.defs and (item, rel, number) not in seen:
+        if (item, rel, number) in seen:
+            continue
+        if item not in docs.defs:
             seen.add((item, rel, number))
             problems.append((rel, number, "UNKNOWN", "%s is named here but defined nowhere" % item))
+        elif item in docs.dropped and rel != docs.defs[item][0]:
+            seen.add((item, rel, number))
+            problems.append((rel, number, "DROPPED",
+                             "%s was dropped (%s:%d), but it is still named here: name the question "
+                             "it went to" % (item, docs.defs[item][0], docs.defs[item][1])))
     for item, (rel, number, text, removed) in sorted(docs.defs.items()):
         if removed:
             continue
@@ -330,7 +357,7 @@ def check(root):
 
 
 def check_roles(docs):
-    """The ROLE, MATRIX and MOVE checks, once step 3 has written roles.md."""
+    """The ROLE, MATRIX, MOVE and SEES checks, once step 3 has written roles.md."""
     problems = []
     known = set(docs.roles) | {SYSTEM}
     for name, rel, number, first_rel, first_line in docs.role_dupes:
@@ -341,6 +368,18 @@ def check_roles(docs):
             problems.append((rel, number, "ROLE",
                              "the permissions table has a column %s, but the Roles table doesn't define it"
                              % name))
+    for name, rel, number in docs.sees_roles:
+        if name.lower() not in docs.roles:
+            problems.append((rel, number, "ROLE",
+                             "the Who sees what table has a column %s, but the Roles table doesn't define it"
+                             % name))
+    if docs.entities:
+        patterns = [name_pattern(entity) for entity in docs.entities]
+        for name, rel, number in docs.records:
+            if not any(pattern.fullmatch(name) for pattern in patterns):
+                problems.append((rel, number, "SEES",
+                                 "the Who sees what table has a row %s, but entities.md doesn't define it"
+                                 % name))
     for feature, (rel, number, cell) in sorted(docs.used_by.items()):
         if docs.defs[feature][3]:
             continue

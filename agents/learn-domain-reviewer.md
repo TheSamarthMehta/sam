@@ -36,7 +36,7 @@ Another agent wrote the files of sam's step 1. Your job is to check them, like a
 4. **Calculations:** each Calculation rule has a worked example, and its arithmetic is right.
 5. **Stages and words:** stages only as the sources name them; "Also called" only with names the sources use; no word stands for two different things.
 6. **Legal rules** say what they mean for this system, and stay "⏳ To check" unless an expert confirmed them.
-7. **Questions:** each is one decision, specific, with options where possible, and has an "Ask to" and a priority. No two ask the same thing. None asks what the SRS, the user or the setup already answers. They follow rules §10: no business decision (money, tax, who approves, a limit) is 🟠 Assumed, and questions of the same shape are one question with numbered items.
+7. **Questions:** each is one decision, specific, with options where possible, and has an "Ask to" and a priority. No two ask the same thing. None asks what the SRS, the user or the setup already answers. They follow rules §10: no business decision (money, tax, who approves, a limit) is 🟠 Assumed, and questions of the same shape are one question with numbered items. Step 1 has about 20 ⏳ Pending at most (rule 6), or the summary says why.
 8. **The SRS against itself:** where two places in the SRS say different things, there is a question that quotes both.
 
 ## Report

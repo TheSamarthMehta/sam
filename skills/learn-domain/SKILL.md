@@ -22,7 +22,7 @@ Goal: understand **how the business works** before anything is designed. This is
 ## 1. Find the sources
 
 - **SRS:** find it as `reading-documents.md` explains. The user may have typed a path after the command: `$ARGUMENTS`. Save the copy and the extracted text in `docs/requirements/srs/`, write the original's path in the "SRS" row of "How this file was made", and read the **whole** document, part by part.
-- **The SRS fixes a setting?** If it sets something that differs from `docs/project.md` or `docs/standards/` (a date format, the database, the devices), don't change those files: add a question asking which is right, and list it under "Please check first" in the approval summary, with the fix: run `/sam:init` and choose **Change a setting**.
+- **The SRS fixes a setting?** If it sets something that differs from `docs/project.md` or `docs/standards/` (a date format, the database, the devices), don't change those files. The setup wins (rules §3), so don't ask about formats: list the difference under "Please check first" in the approval summary, with the fix if the SRS is right: run `/sam:init` and choose **Change a setting**. Add a question only when the difference changes what the system does, such as which devices people use.
 - **No SRS?** That's fine. Tell the user: "I didn't find an SRS, so I'll learn the business by asking you. When you get one, put it anywhere in this project folder and run `/sam:learn-domain` again, then `/sam:read-srs`." The interview (section 2) then becomes the main source.
 - **The business's own papers:** the forms, receipts, registers, Excel sheets and reports it uses today (topic 7 below). Copy them into `docs/requirements/srs/samples/` (the originals stay unchanged), read them like the SRS, and use `Sample: <file>` as their Source.
 - If `docs/requirements/open-questions.md` exists, read it: some answers may already be there.
@@ -94,7 +94,7 @@ Use the templates in `${CLAUDE_SKILL_DIR}/templates/`. Every item has a Source (
 | `docs/domain/entities.md` | The main things (Patient, Doctor, Appointment …): what each is, how the business identifies it, the key information it holds (in words), whether it holds personal data, how it connects to other things, and whether it moves through stages |
 | `docs/domain/business-rules.md` | Each rule with an ID `BR-NN`: one testable sentence, why it exists, its type, what it applies to, and its source. Every Calculation rule also gets a worked example with real numbers, and its rounding |
 | `docs/domain/legal-rules.md` | Each law or outside rule with an ID `LR-NN`: what it requires in simple words, what that means for **this** system, the entities it applies to, a source link, and the status ⏳ To check. Then the short forms of laws and government bodies |
-| `docs/requirements/open-questions.md` | Every question the user couldn't answer, and everything you had to assume. Create it from `${CLAUDE_PLUGIN_ROOT}/shared/templates/open-questions.md` if it doesn't exist. Put your questions under **General**, numbered after the highest existing `Q-` ID. Raised in: `Step 1`. Write them as rules §10 says: nothing already answered, no business decision as 🟠 Assumed, and one question with numbered items for questions of the same shape. |
+| `docs/requirements/open-questions.md` | Every question the user couldn't answer, and everything you had to assume. Create it from `${CLAUDE_PLUGIN_ROOT}/shared/templates/open-questions.md` if it doesn't exist. Put your questions under **General**, numbered after the highest existing `Q-` ID. Raised in: `Step 1`. Write them as rules §10 says: nothing already answered, no business decision as 🟠 Assumed, and one question with numbered items for questions of the same shape. Keep the list short (rules §10, rule 6). |
 
 Guidance:
 
@@ -117,7 +117,7 @@ Guidance:
 - [ ] Every item has a Source. Nothing assumed is written as a fact.
 - [ ] Every legal rule says what it means for this system, not only what the law says.
 - [ ] Everything you noticed to ask is in `open-questions.md`, and every "I'll find out" has its "Asked <date>" note.
-- [ ] The questions follow rules §10: none asks what the SRS, the user or the setup already answers, no business decision (money, tax, who approves, a limit) is 🟠 Assumed, and questions of the same shape are one question with numbered items.
+- [ ] The questions follow rules §10: none asks what the SRS, the user or the setup already answers, no business decision (money, tax, who approves, a limit) is 🟠 Assumed, and questions of the same shape are one question with numbered items. Step 1 has about 20 ⏳ Pending at most, so that the total of all steps can stay near 40 (rule 6), or the summary says why.
 - [ ] Every row of "How this file was made" is ✅, except "Review", which section 6 fills in ("None given yet" counts for the samples).
 - [ ] IDs follow `conventions.md`, and existing IDs were kept.
 - [ ] `check_links.py` lists no problems (rules §2, rule 2).

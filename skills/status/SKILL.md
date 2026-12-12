@@ -15,7 +15,7 @@ This skill is **read-only. Never create, change or delete any file.**
 2. If `docs/project.md` doesn't exist, or has no `## Step Progress` table, say: "sam isn't set up in this project yet. Run `/sam:init` to start." and stop.
 3. Read `docs/project.md`: the project name, the Step Progress table and the People table.
 4. Read whichever of these exist, and skip the rest without comment:
-   - `docs/requirements/open-questions.md`: it has one table per section (General, then one per module). Count the questions in all its tables by status, and the ⏳ Pending ones by priority and by "Ask to".
+   - `docs/requirements/open-questions.md`: it has one table per section (General, then one per module). Count the questions in all its tables by status, and the ⏳ Pending ones by priority and by "Ask to" (use the "Ask to" values as they are written, such as `Owner (Mr. Shah)`).
    - For a 🔄 Working step 1: the "How this file was made" table at the end of `docs/domain/overview.md`. For a 🔄 Working step 2: the "Read so far" and "Review" lines of `docs/requirements/srs-coverage.md`, and whether its "Step 1 check" table has rows. For a 🔄 Working step 3: the "Done so far" and "Review" lines of `docs/roles.md`.
    - `docs/screens/_index.md`: count the screens by status.
    - the Bugs sections of the files in `docs/screens/`: count the open bugs by priority.

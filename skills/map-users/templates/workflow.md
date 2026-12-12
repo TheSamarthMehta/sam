@@ -18,7 +18,7 @@
 | <Booked> | <Completed> | <The visit is finished> | <Doctor> | <F-APT-04> | <—> | <The bill is made (F-BIL-01)> | <SRS §4.4> |
 | <Booked> | <Cancelled> | <Not paid within 2 hours> | <System> | <F-APT-06> | <BR-05> | <The slot is free again> | <SRS §4.3> |
 
-- **Who:** a role from `docs/roles.md`, or `System` when time or another event makes the move. The role must have ✅ for the move's feature in the permissions table.
+- **Who:** a role from `docs/roles.md`, or `System` when time or another event makes the move. The role must have ✅ for the move's feature in the permissions table. Not decided yet: `(not decided: Q-NN)`.
 - **Rules:** the `BR-` rules that must hold, such as a limit, a deadline or an approval.
 - **Happens by itself:** messages sent and records made or changed, with their feature IDs.
 
@@ -35,6 +35,10 @@ stateDiagram-v2
 
 ## Not allowed
 - <Completed → Booked: a finished visit can't be reopened (BR-09).>
+
+## Not decided
+<Moves and stages that wait for a ⏳ Pending decision, each with its question. They go into the Moves table and the diagram once the question is answered. "Nothing" if there are none.>
+- <Booked → No-show: whether a patient who doesn't come is marked, and by whom (Q-21).>
 
 ## Change History
 | Date | Change | Reason |
