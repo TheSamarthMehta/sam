@@ -1,6 +1,6 @@
 # Project: <Project name>
 
-> Steps 0–9 · Last updated: <date> · Set up with sam <version>
+> Steps 1–3 · Last updated: <date> · Set up with sam <version>
 
 <One line: what the project does, and for whom.>
 
@@ -18,21 +18,14 @@
 ## Folders
 | Part     | Path |
 |----------|------|
-| Frontend | <e.g. ./frontend, or (not created yet)> |
-| Backend  | <e.g. ./backend, or (not created yet)> |
+| Frontend | <e.g. ./frontend, or (created by the first `/sam:build`)> |
+| Backend  | <e.g. ./backend, or (created by the first `/sam:build`)> |
 
 ## People
-| Role | Name(s) |
-|------|---------|
-| Step approver | <name> |
-| Screen reviewers (all must approve) | <name>, <name> |
-
-## Hosting
-| Part     | Where |
-|----------|-------|
-| Frontend | (decide later) |
-| Backend  | (decide later) |
-| Database | (decide later) |
+| Role                                       | Name(s) |
+|--------------------------------------------|---------|
+| Approver                                   | <name> |
+| Also approve each module's specs (a team)  | <name>, <name> — or — (building alone) |
 
 ## Standards
 The project's own rules. sam follows these files; change them whenever the project needs to.
@@ -45,18 +38,11 @@ The project's own rules. sam follows these files; change them whenever the proje
 ## Step Progress
 | # | Step | Command | Status | Approved on | Approved by |
 |---|------|---------|--------|-------------|-------------|
-| 0 | Setup | `/sam:init` | 🔄 Working | — | — |
-| 1 | Domain knowledge | `/sam:learn-domain` | ⏳ Waiting | — | — |
-| 2 | Requirements | `/sam:read-srs` | ⏳ Waiting | — | — |
-| 3 | Users & workflows | `/sam:map-users` | ⏳ Waiting | — | — |
-| 4 | Screen list | `/sam:list-screens` | ⏳ Waiting | — | — |
-| 5 | Database design | `/sam:design-db` | ⏳ Waiting | — | — |
-| 6 | API list | `/sam:define-apis` | ⏳ Waiting | — | — |
-| 7 | Mockups & approval | `/sam:build-mockup`, then `/sam:review-screen` | ⏳ Waiting | — | — |
-| 8 | Build & test | `/sam:build-screen` | ⏳ Waiting | — | — |
-| 9 | Deployment | `/sam:deploy` | ⏳ Waiting | — | — |
+| 1 | Setup and understanding | `/sam:init` | 🔄 Working | — | — |
+| 2 | Database | `/sam:db` | ⏳ Waiting | — | — |
+| 3 | Build | `/sam:build` | ⏳ Waiting | — | — |
 
 ## Change History
 | Date | Change | Reason |
 |------|--------|--------|
-| <date> | Created | Step 0 |
+| <date> | Created | Step 1 |

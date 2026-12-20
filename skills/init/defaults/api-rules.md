@@ -1,6 +1,6 @@
 # API Rules
 
-> Step 0 · Last updated: <date>
+> Step 1 · Last updated: <date>
 > sam's defaults. Change anything to fit the project; sam follows this file.
 
 ## 1. Every response has the same shape
@@ -59,7 +59,7 @@ Error:
 The frontend shows dates and money in the locale's format (see `design-system.md`).
 
 ## 5. Security
-- Every API needs login, except the ones marked **Public** in the API files (for example login and forgot password).
+- Every endpoint needs login, except those whose "Who can call" in their spec says **Public** (for example login and forgot password).
 - The login token goes in the header: `Authorization: Bearer <token>`.
 - Every API checks the user's **permission**, not just their role name. Hiding a button on the screen is not security; the API is the real check.
 - Never return passwords, password hashes, tokens or secrets.
@@ -71,4 +71,4 @@ Start without a version in the URL. If a breaking change is ever needed, add the
 ## Change History
 | Date | Change | Reason |
 |------|--------|--------|
-| <date> | Created from sam's defaults | Step 0 |
+| <date> | Created from sam's defaults | Step 1 |

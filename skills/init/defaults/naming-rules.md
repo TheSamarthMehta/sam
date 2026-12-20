@@ -1,6 +1,6 @@
 # Naming Rules
 
-> Step 0 · Last updated: <date>
+> Step 1 · Last updated: <date>
 > sam's defaults. Change anything to fit the project; sam follows this file.
 
 ## Database — SQL (SQL Server, PostgreSQL, MySQL)
@@ -55,4 +55,4 @@ Fixed by sam and the same in every project (`F-APT-01`, `BR-01`, `SCR-APT-01`, �
 ## Change History
 | Date | Change | Reason |
 |------|--------|--------|
-| <date> | Created from sam's defaults | Step 0 |
+| <date> | Created from sam's defaults | Step 1 |
