@@ -137,7 +137,7 @@ Modules are built in this order: login and roles → master lists → the main m
 
 #### What one run does
 
-1. **Specs.** Writes a spec for every screen of the module that doesn't have one yet (template 7.2), from the requirements, roles, workflows, screen list and database. An endpoint only this screen uses is written in its own spec; one that two or more screens use goes in `docs/api/shared.md`, and the specs link to it. A showcase screen's spec also gets a layout sketch. Things that aren't screens (messages, automatic jobs, documents such as receipts) get a short spec of their own, with only the sections that apply, and are built with their module.
+1. **Specs.** Writes a spec for every screen of the module that doesn't have one yet, as `spec.md` in the screen's own folder (template 7.2), from the requirements, roles, workflows, screen list and database. An endpoint only this screen uses is written in its own spec; one that two or more screens use goes in `docs/api/shared.md`, and the specs link to it. A showcase screen's spec also gets a layout sketch. Things that aren't screens (messages, automatic jobs, documents such as receipts) get a short spec of their own, with only the sections that apply, and are built with their module.
 2. **One approval** for the module's specs. After **Approve**, the same run goes on to build them. Only approved specs are built. If `project.md` names other approvers (a team), sam also asks whether they have all approved (they read the spec files). If not, it stops, and `/sam:build` continues once they have. Who approved, and when, is written in the screen list.
 3. **Common code** (first run only). sam asks once where common code goes (UI components, API calls, helpers, constants), writes the answer into `docs/standards/code-rules.md`, and builds the common pieces first. No code is copied between screens, and no fixed values (statuses, messages, limits) are typed inside a screen.
 4. **Each screen**, in this order:
@@ -168,7 +168,7 @@ Every screen has a design level, shown in the screen list and in its spec's Basi
 |---|---|---|
 | `basic` | Screens staff use now and then: master lists, settings, simple forms | The UI kit's components as they come, and the design system. Normal, empty and error states. Works on desktop and mobile. Fastest |
 | `standard` (default) | Most screens | Everything in basic, plus loading and validation states, each role's view, spacing and type from `design-system.md`, and clear messages |
-| `showcase` | Screens that sell the app or get the most use: login, each role's home, the main flow (booking, paying), or any screen you choose | Everything in standard, plus a layout sketch in the spec (approved with the specs), polished details (a clear visual order, icons, pictures for empty states, small transitions), and screenshots on desktop and mobile, checked against the spec and the design system and fixed, up to 2 rounds. Slowest, and uses more of your limits |
+| `showcase` | Screens that sell the app or get the most use: login, each role's home, the main flow (booking, paying), or any screen you choose | Everything in standard, plus a layout sketch in the spec (approved with the specs), polished details (a clear visual order, icons, pictures for empty states, small transitions), and screenshots on desktop and mobile (in the screen's `desktop/` and `mobile/` folders), checked against the spec and the design system and fixed, up to 2 rounds. Slowest, and uses more of your limits |
 
 - Every level uses the same UI kit and design system, so the app still looks like one app. A level changes the polish, never what the screen does.
 - Changing the level of a built screen reworks only its look: its data, endpoints and tests stay.
@@ -183,6 +183,7 @@ StudentSync was set up with 0.1 and moves to 0.2 (decided 20-Dec-2026). Every 0.
 
 - **Progress:** 0.1's steps 0–4 done → step 1 done; step 5 done → step 2 done. The progress table in `project.md` gets the 3 new rows.
 - **On the first `/sam:build`:** the 0.1 API files (`docs/api/<module>.md`) become the endpoints in each screen's spec, or in `docs/api/shared.md` when two or more screens use them, and the screen files from 0.1's step 4 become specs. Each module's specs are then approved as usual.
+- **Files:** each 0.1 screen file and its screenshots folder move into one folder per screen. The file becomes `spec.md`, `desktop-normal.png` becomes `desktop/normal.png`, and the same for `mobile-…`.
 - **Screens already built as mockups** are kept and finished (switched from mock data to the real endpoints), not built again.
 - Nothing is deleted until the module's specs are approved.
 
@@ -217,8 +218,10 @@ docs/
     appointment.md
   screens/
     _index.md                   ← the screen list (init), then each screen's status (build)
-    SCR-APT-01-book-appointment.md   ← the screen's spec (build)
-    SCR-APT-01/                 ← screenshots (showcase screens)
+    SCR-APT-01-book-appointment/     ← one folder per screen
+      spec.md                   ← the screen's spec (build)
+      desktop/                  ← its screenshots on desktop: normal.png, empty.png, error.png, …
+      mobile/                   ← its screenshots on mobile, with the same names
   database/
     _index.md                   ← every table + relationship diagram + the review result
     tables/
@@ -305,9 +308,9 @@ An appointment and billing system for a city hospital, for patients, doctors and
 | 10-Dec-2026 | Created | Step 1 |
 ```
 
-### 7.2 Screen spec — `docs/screens/SCR-XXX-NN-name.md`
+### 7.2 Screen spec — `docs/screens/SCR-XXX-NN-name/spec.md`
 
-The one place that says everything about a screen. Build writes it, you approve it, and build makes the code follow it.
+The one place that says everything about a screen. Build writes it, you approve it, and build makes the code follow it. Each screen has its own folder: the spec, and its screenshots split into `desktop/` and `mobile/` (always for showcase screens; for others only when they have screenshots). The screen's code stays one page that adapts to the phone: desktop and mobile are split only in the docs.
 
 ````markdown
 # SCR-APT-01: Book Appointment
@@ -368,7 +371,7 @@ Patient or receptionist books an appointment with a doctor.
 - Goes to: Appointment Details (after booking)
 
 ## 10. Endpoints
-Shared: `GET /api/doctors` (Doctor dropdown) → [shared.md](../api/shared.md)
+Shared: `GET /api/doctors` (Doctor dropdown) → [shared.md](../../api/shared.md)
 
 ### POST /api/appointments — Book Appointment
 | Item         | Value                    |
@@ -425,6 +428,7 @@ The questions live in `docs/requirements/open-questions.md`; this list only poin
 | From spec version | 17-Dec-2026 (Change History, row 2) |
 | Files             | backend/Controllers/AppointmentsController.cs · frontend/src/pages/appointments/BookAppointment.tsx · tests/… |
 | Tests             | 5 of 5 pass |
+| Screenshots       | [desktop](desktop/) · [mobile](mobile/): normal, empty, error, slot taken |
 | Review            | Module APT: 2 problems found, 2 fixed |
 
 ## 15. Bugs
