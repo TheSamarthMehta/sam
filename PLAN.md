@@ -1,204 +1,190 @@
 # sam — Spec → Approve → Make
 
 > The master plan for the **sam** skills. Every decision we agreed on is written here.
-> Last updated: 11-Dec-2026 · Version 0.1.0 (Phase A built)
+> Last updated: 20-Dec-2026 · Version 0.2.0 planned: 3 steps (not built yet; the installed 0.1.0 has steps 0–4 of the old plan)
 
 ---
 
 ## 1. What sam is
 
-sam is a set of Claude Code skills that takes **any** software project from its SRS to a live app, one step at a time:
+sam is a set of Claude Code skills that takes **any** software project from its SRS to working, tested screens, in three commands:
 
-- **Spec:** understand the business, the requirements, the users, the screens, the database and the APIs
-- **Approve:** you check and approve every step before the next one starts
-- **Make:** build, test and deploy, one screen at a time
+| # | Command | What it does | You approve |
+|---|---|---|---|
+| 1 | `/sam:init` | Sets up the project, reads the SRS, and writes the domain, requirements, roles and the list of screens | Once |
+| 2 | `/sam:db` | Designs the database | Once |
+| 3 | `/sam:build` | Writes one spec per screen, then builds its endpoints, the screen and its tests, one module at a time | Once per module |
+| Any time | `/sam:status` | Shows where you are, and the next command | — |
 
-It works for any stack. Each project describes its own stack in `docs/project.md`, and the skills follow it.
+A developer installs sam from GitHub, opens their project and types the next command. sam finds out what it can by itself and asks only what it can't.
 
-The exact formats (IDs, statuses, file headers) are in `shared/conventions.md`, and the rules every skill follows are in `shared/rules.md`. If this plan and those files ever disagree, those files win.
+It works for any stack. Each project describes its own stack in `docs/project.md`, and the skills follow it. The exact formats (IDs, statuses, file headers) are in `shared/conventions.md`, and the rules every skill follows are in `shared/rules.md`. If this plan and those files ever disagree, those files win.
+
+### Why 3 steps (decided 20-Dec-2026)
+
+Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step read about 70 KB of rules before starting, started a reviewer that re-read everything from scratch, ran at high effort, and stopped for approval several times. Developers who install sam want to type a command and get on.
+
+| Approach | Commands | Trade-off |
+|---|---|---|
+| 10 steps (0.1) | 13 | Thorough, but slow, with many stops and a lot to learn first |
+| 6 steps | init, screens, db, api, build, deploy | Keeps the screens before the database, but 6 commands is still too long |
+| **3 steps (picked)** | **init, db, build** | Fewest commands. The database now comes before the full screen specs, so init writes a screen list with each screen's key fields, and the database is checked against it. Endpoints are written per screen in build, so the ones several screens use go in one shared file |
+
+### Goals
+
+- Three commands take a project from its SRS to working, tested screens.
+- One approval per step, and one per module in build.
+- **One spec per screen**, the single place that says what the screen must do, how, how it is tested and how good it must look. Changing a screen means changing its spec; build makes the code follow.
+- Fast tests.
+
+**Not now:** mockups in Mock Mode and screen review rounds, a separate API step, deployment, the change-request tool. Their 0.1 design is in git history (commit `31fc7e2`); section 10 says when they might come back.
+
+**Must never happen:** a step that stops to ask again and again · specs and code drifting apart · a rebuild that wipes fixes · browser tests on every screen · showcase effort spent on every screen · summaries too long to read.
 
 ---
 
 ## 2. Golden rules
 
 1. **Only md files.** No Jira. Everything is tracked in md files inside the project's `docs/` folder.
-2. **Everything is linked.** Every item has an ID, and files refer to each other by ID, in both directions: feature ↔ rule ↔ question ↔ screen ↔ table ↔ API ↔ test.
+2. **Everything is linked.** Every item has an ID, and files refer to each other by ID, in both directions: feature ↔ rule ↔ question ↔ screen ↔ table ↔ endpoint ↔ test.
 3. **Any project, any stack.** Every skill reads `docs/project.md` first and adapts (SQL Server or MongoDB, .NET or Express, …).
-4. **The maker is never the checker.** Every step that writes documents or code (steps 1–8) is checked by its own reviewer agent before you see it, so there are no separate checking steps.
-5. **Nothing moves forward without approval.** Each step must be approved before the next one starts. Steps 7 and 8 go screen by screen: a screen's development starts as soon as that screen is approved.
-6. **Ask, don't guess.** When something is unclear, the skill asks you or writes it down as an open question. A guess is always marked "(assumed)", with a question to confirm it.
-7. **Only what was asked.** No extra features, screens, fields, APIs or packages.
-8. **The right model for the work.** Each step runs on the model and effort its work needs, and tells you which (section 3). Opus only where a mistake is expensive; Sonnet for most work; Haiku for simple reading.
+4. **The spec comes first.** Every change to a screen starts in its spec, and build makes the code follow. Code never does something its spec doesn't say.
+5. **The maker is never the checker.** A reviewer agent checks init's files, the database, and each module's code.
+6. **Nothing moves forward without approval.** Init, the database, and each module's specs are approved before the next part starts.
+7. **Ask, don't guess.** When something is unclear, sam asks you or writes it down as an open question. A guess is always marked "(assumed)", with a question to confirm it.
+8. **Only what was asked.** No extra features, screens, fields, endpoints or packages.
+9. **The right model for the work** (section 3).
 
 ---
 
-## 3. The steps (0–9)
+## 3. Speed, models and effort
 
-Ten steps, one after another. Every step that writes documents or code checks its own work with a reviewer agent before you approve it. Two tools work at any time.
+### Speed rules, for every step
 
-| # | Step | Skill | Reads | Writes |
-|---|---|---|---|---|
-| 0 | Setup | `/sam:init` | Your answers, the project's manifest files | `docs/project.md`, `docs/standards/*` |
-| 1 | Domain knowledge | `/sam:learn-domain` (learn-domain-reviewer agent) | SRS, the business's papers, your answers, web | `docs/domain/*`, `docs/requirements/open-questions.md`, `docs/requirements/srs/` |
-| 2 | Requirements | `/sam:read-srs` (read-srs-reviewer agent) | SRS (PDF/Word/md), domain | `docs/requirements/*` (modules, non-functional, open questions, srs-coverage) |
-| 3 | Users & workflows | `/sam:map-users` (map-users-reviewer agent) | Requirements, domain | `docs/roles.md`, `docs/workflows/*` |
-| 4 | Screen list | `/sam:list-screens` (list-screens-reviewer agent) | All of the above | `docs/screens/*` |
-| 5 | Database design | `/sam:design-db` (design-db-reviewer agent: 6 checks) | Domain, roles, workflows, screens | `docs/database/*` + DB column in each screen |
-| 6 | API list | `/sam:define-apis` (define-apis-reviewer agent) | Screens, database, roles, workflows | `docs/api/*` + APIs in each screen |
-| 7 | Mockups & approval | `/sam:build-mockup` (build-mockup-reviewer agent), then `/sam:review-screen` | Screen, API, design system, your feedback | Screen code in Mock Mode, mock JSON, screenshots, review rounds + approval in the screen md |
-| 8 | Build & test | `/sam:build-screen` (build-screen-reviewer agent) | Approved screen, table and API md, roles, workflows | Real DB + API, screen switched to real, tests, bugs in the screen md |
-| 9 | Deployment | `/sam:deploy` | Hosting settings in `project.md` | Live app, `docs/releases/*` |
-| Tool | Change requests | `/sam:change-request` | All linked md files | `docs/change-requests/*` |
-| Tool | Progress | `/sam:status` | All md files | Shows what's done and what's next |
+- **Read little.** `shared/rules.md` is a short core, about 5 KB, that every step reads. Running a step again, moving a part up to a stronger model and applying answers to questions each have their own file, read only when needed.
+- **One reviewer per step** (per module in build), never one per part. It reads only what it checks.
+- **One approval** per step, with AskUserQuestion: **Approve** / **Change something** / **Not yet**.
+- **Short summaries:** at most 8 lines: what to check first, the 🔴 questions, the files written, the next command. Review results and model details go in the files, not the summary.
+- **No menu when a step runs again.** sam reads the state: work not finished → it continues; answers to questions filled in → it applies them; step done → it asks what to change.
+- **Save as you go.** Every step saves after each part, so a run that stops (limits, a closed window) continues where it stopped when the command is typed again.
 
-> **Why 10 steps** (decided 11-Dec-2026; there were 15 before): the checking steps (database verification, code review) became reviewer agents inside their steps; roles and workflows, mockups and approval, and development and testing became one step each; change requests became a tool you can use any time.
+### Models and effort
 
-### Model and effort
+Each command runs on the model and effort its work needs, set in its frontmatter:
 
-Each step runs on the model and effort its work needs, to save your usage, and tells you which when it starts. The step's skill and its reviewer each set their own (`model` and `effort` in their frontmatter).
-
-| Step | Model · effort | Its reviewer | Why |
+| Command | Model · effort | Its reviewer | Why |
 |---|---|---|---|
-| 0 Setup | Sonnet · medium | — | Asks questions, fills in templates |
-| 1 Domain knowledge | Sonnet · high | Sonnet · high | Careful reading, the interview, research |
-| 2 Requirements | Sonnet · high | **Opus** · high | Every later step builds on the requirements |
-| 3 Users & workflows | Sonnet · high | Sonnet · high | Follows from the requirements |
-| 4 Screen list | Sonnet · high | Sonnet · high | Follows from the requirements and workflows |
-| 5 Database design | **Opus** · high | **Opus** · high | The costliest thing to get wrong |
-| 6 API list | Sonnet · high | Sonnet · high | Follows from the screens and the database |
-| 7 Mockups & approval | Sonnet · high | Sonnet · high | Screen code from a clear spec |
-| 8 Build & test | Sonnet · high | **Opus** · high | Code from a clear spec; the check covers security, permissions and rules |
-| 9 Deployment | Sonnet · high | — | A checklist, then commands |
-| Change requests | **Opus** · high | — | Must find everything a change touches |
-| Status | Haiku · low | — | Only reads |
+| `/sam:init` | Sonnet · high | **Opus** · high, once | Everything else builds on the requirements |
+| `/sam:db` | **Opus** · high | **Opus** · high | The costliest thing to get wrong |
+| `/sam:build` | Sonnet · high | **Opus** · high, once per module | Code from a clear spec; the check covers security, permissions and rules |
+| `/sam:status` | Haiku · low | — | Only reads |
 
-- **Tested on 11-Dec-2026:** Claude Code switches to the command's model when you type the command, also in auto mode and plan mode. An agent runs on its own model, or on the one the step asks for when it starts it, and names that model correctly.
-- The switch for a typed command lasts one turn: when you answer in a new message, Claude Code is back on your own model. So steps set to Opus do their main work in an agent set to Opus.
-- An agent that finishes in the background also starts a new turn. In the 11-Dec test, the work after step 1's review ran on Opus instead of Sonnet and cost $2.43, more than the whole Sonnet part ($1.95). So steps start every agent with `run_in_background: false` and ask with AskUserQuestion, which keeps the step in one turn. Tested: an agent started that way kept its step on its own model.
-- The model can't see the switch (its instructions keep naming your session's model), so sam tells you what each step is **set to**.
-- A good default model for sam work is Sonnet with high effort (type `/model`). sam moves up to Opus where it matters.
-- **When one part is harder than usual, sam decides by itself to move just that part one level up** (Sonnet → Opus high → Opus xhigh). It hands the part to the **expert agent** with the stronger model, writes the result itself, and tells you: "⬆️ The GST rules: worked out on Opus, high effort, because they mix tax rates and discounts." Hard means calculations with money, tax or dates, legal duties, design choices with trade-offs, rules that don't fit together, or a mistake that came back after a fix. Unclear information is not hard: it becomes a question for the client, because a stronger model can't know what the client meant. At most 2 parts per run go up without asking; never Fable or max effort unless you ask, because they can cost extra.
-- Every agent names the model it actually ran on, so the Review and Moved-up lines show the real model.
+What 0.1's tests taught, which still holds (tested 11-Dec-2026):
+
+- Claude Code switches to the command's model when you type the command, for that turn only. So a step set to Opus does its main work in an agent set to Opus.
+- Every agent starts in the foreground (`run_in_background: false`), and every question uses AskUserQuestion, so the step stays in one turn and on its model. In a test, a reviewer left in the background moved the rest of the step onto the user's own model, Opus, and cost more than the whole Sonnet part.
+- The model can't see the switch, so sam tells you what each step is **set to**.
+- When one part is harder than usual (money, tax or dates, a legal duty, a design trade-off, a mistake that came back after a fix), sam hands just that part to the `expert` agent on a stronger model, at most twice per run without asking, and says so in one line. Unclear information is not hard: it becomes a question for the client.
 
 ---
 
-## 4. Each step in short
+## 4. Each step
 
-### 0. Setup — `/sam:init`
-- Looks only at the project's manifest files (`package.json`, `*.csproj` …) to suggest the stack. Never opens `.env`, `appsettings*.json` or other files that may hold passwords
-- Asks: project name and one-line purpose, backend, database, frontend, UI kit, devices, locale, the step approver and the screen reviewers. Hosting is asked in step 9
-- Creates `docs/project.md` and `docs/standards/`; each later step creates its own folder
-- Copies the default standards into `docs/standards/`, where the project can change them
-- If setup was stopped halfway, running `/sam:init` again finishes it
+### 4.1 Step 1: Setup and understanding — `/sam:init`
 
-### 1. Domain knowledge — `/sam:learn-domain`
-- **Overview:** what the business does, where it works, its size, who decides what on the client side, its daily processes and today's problems
-- **Glossary:** business words and their meanings
-- **Main things (entities):** Patient, Doctor, Appointment …, how each is identified, and whether it holds personal data
-- **Business rules:** "A doctor cannot have two appointments in the same slot", with worked examples for calculations
-- **Legal rules:** data privacy (in India the DPDP Act: anyone under 18 is a child), tax (GST only where it applies), industry laws
-- Sources: the SRS, the business's own forms and registers, questions to you (one topic at a time), web research
+Replaces 0.1's steps 0–4 (`init`, `learn-domain`, `read-srs`, `map-users`, `list-screens`) and keeps what their tests taught. One run, in this order:
 
-### 2. Requirements — `/sam:read-srs`
-- Reads the SRS (PDF, Word or md) part by part, saving as it goes
-- Modules → features, each linked to its rules and questions (both ways, checked by `scripts/check_links.py`)
-- **Unclear or missing points → questions for the client** (the most valuable part), about 40 in all steps together, with safe defaults marked "(assumed)"; each question names who can answer it. Questions follow rules §10: nothing the SRS or the setup already answers, no money, tax or approval decision assumed (technical targets may be), one question with numbered items instead of many of the same shape, also across steps, and a list of guesses confirmed in one go
-- Non-functional requirements with measurable targets: speed, security, devices, constraints
-- A coverage check: every requirement of the SRS, and everything from step 1, has somewhere to go
+1. **Setup.** Looks only at manifest files (`package.json`, `*.csproj` …) to find the stack. Never opens `.env`, `appsettings*.json` or other files that may hold passwords. Asks only what it couldn't find: the project's name and purpose, the stack, the UI kit, the locale, and the approver's name. It also asks whether they build alone or with a team. **Alone:** they approve everything. **With a team:** it asks who else must approve each module's specs (a teammate or the client); init and the database are still approved by the approver alone (decided 20-Dec-2026). Writes `docs/project.md` and copies the default standards into `docs/standards/`, where the project can change them.
+2. **Read the SRS** (PDF, Word or md, with the scripts in `scripts/`). No SRS → asks about the project instead, one topic at a time.
+3. **Domain:** an overview, a glossary, the main things (entities, with personal data marked), business rules with worked examples for calculations, and legal rules (in India the DPDP Act; GST only where it applies).
+4. **Requirements:** modules with 3-letter codes, numbered features linked to their rules, non-functional requirements with numbers, and a coverage check that nothing in the SRS was missed.
+5. **Users:** roles, user counts, who sees which records, the permissions table (role × feature), and the workflows (stages, moves and a diagram) of everything that moves through stages.
+6. **Screen list** (`docs/screens/_index.md`): every screen with its module, kind, who can open it, its features, its **key fields** and a suggested **design level** (section 4.3); the things that aren't screens; each role's menu. It still reminds you of the screens people forget (login, forgot and change password, user accounts, master lists, settings, a home screen for each role). There are no screen files yet: build writes the specs.
+7. **Open questions** for the client, in one file, within the limits of rules §10: only what the sources don't answer, money, tax and approval decisions never assumed, and one question with numbered items instead of many of the same shape.
 
-### 3. Users & workflows — `/sam:map-users`
-- **Roles**, with a description of each
-- **Permissions table:** role × feature
-- **User count:** total users, and users online at the same time
-- **Workflows:** everything that moves through stages (Appointment, Bill, Leave request, …), with a flow diagram for each
-- For every move: who does it (a role from the table above), and what happens automatically (SMS sent, bill created, …)
-- Files: `docs/roles.md` (roles, users, who sees which records, and one permissions table per module: ✅ may · — may not · ? not decided) and `docs/workflows/` (an index, and one file per entity: stages, moves, a Mermaid diagram, what must never happen, and what isn't decided yet)
-- Checks: money, approvals, deleting and seeing others' records are never guessed; separation of duties (who takes money isn't the only one who can refund it); every stage can be reached and left; each move's role may use its feature. `scripts/check_links.py` checks that every role exists, that every feature has a permissions row matching its "Used by", the moves, and that "Who sees what" names real roles and entities
-- Tested on the practice SRS on 11-Dec-2026 (7 roles, 129 permission rows, 8 workflows, approved). Its findings added "Who sees what", the "Not decided" list, the rule for an SRS that disagrees with itself, and the question limits of rules §10
+Then one reviewer checks it all against the SRS, `scripts/check_links.py` checks the links, and you approve once.
 
-### 4. Screen list — `/sam:list-screens`
-- One md file per screen (template in 7.2), from the features, the permissions and the workflows: who can open it, the records it shows, the main fields, the buttons (each with its feature, the roles that see it and the rules it checks), the role differences, the messages and the navigation
-- An index, `docs/screens/_index.md`: every screen and its status, one table per module
-- Reminds you of the screens people forget: login, forgot/change password, user accounts, master lists, settings, and a home screen for each role. Dashboards, reports and "My profile" that no source asks for are proposed in a question, not added
-- Items that aren't screens (messages, automatic jobs, documents such as receipts, links with other systems) are listed under "Not screens"
-- The menu for each role
-- Screens that show the same records to the same roles with only another filter or view are one screen; a feature needs a button only when pressing something does it; a feature nobody has asked for yet, and a move whose outcome isn't decided, get a question, not a screen or made-up behaviour
-- Checks: every workflow move made by a role is a button; nobody sees a button they may not use or a record they may not see. `scripts/check_links.py` checks that every role reaches each feature it may use on a screen it can open, that buttons and menus follow the permissions table and "Who sees what", that each screen file matches its index row, and that "Goes to" and "Comes from" agree between screens
+### 4.2 Step 2: Database — `/sam:db`
 
-### 5. Database design — `/sam:design-db`
-- One md file per table (or per collection, for MongoDB)
-- Relationship diagram in `_index.md`
+- One md file per table (or per collection, for MongoDB), and a relationship diagram in `_index.md`
 - Standard columns in every table: `id`, `created_at`, `created_by`, `updated_at`, `updated_by`, `is_deleted`, `is_active`
-- Business rules enforced in the DB (unique keys, …)
-- Master tables instead of hard-coded values
-- Names follow `docs/standards/naming-rules.md`
-- Script: `schema.sql` (SQL databases) or models (MongoDB)
-- Fills the **DB Column** in every screen file
+- Business rules enforced in the database (unique keys, …), master tables instead of hard-coded values, names from `docs/standards/naming-rules.md`
+- The script: `schema.sql` (SQL databases) or models (MongoDB)
 
-Before you see the design, the **design-db-reviewer agent** runs 6 checks:
-1. **Screen check:** every screen field has a column
+Before you see it, the **db reviewer** runs 6 checks:
+
+1. **Screen check:** every key field in the screen list has a column
 2. **Requirement check:** every requirement is covered by a table
-3. **Workflow check:** every status can be stored
+3. **Workflow check:** every stage can be stored
 4. **Roles check:** roles and permissions can be stored
 5. **Future check:** "what if" questions (a 2nd branch, a tax change, 10 lakh rows, …)
 6. **Quality check:** money and text types as `docs/standards/db-rules.md` says, standard columns, naming rules, indexes
 
-Result: ❌ **Must fix** → sam fixes the design and the reviewer checks again, until everything passes · ⚠️ **Client decision** → a new `Q-` question in `docs/requirements/open-questions.md` (Related: the screen IDs), and each affected screen lists it. The result goes in the "Review" line of `docs/database/_index.md`.
+❌ **Must fix** → sam fixes the design and the reviewer checks again, until everything passes · ⚠️ **Client decision** → a new `Q-` question in `docs/requirements/open-questions.md`. Then you approve once.
 
-### 6. API list — `/sam:define-apis`
-- One md file per module
-- For every API: who can call it, which screen uses it, tables, request, response, errors, business rules, what happens after success
-- Common rules for all APIs in `docs/standards/api-rules.md`
-- Checks: every button and dropdown has an API · API permissions match the roles table
+### 4.3 Step 3: Build — `/sam:build`
 
-### 7. Mockups & approval — `/sam:build-mockup`, then `/sam:review-screen`
-One screen at a time: sam builds it with dummy data → you and your friend give feedback → sam fixes it → you both approve.
-- **Common code first.** Before the first screen, sam looks at the project's folders and asks (header `Common code`): "I'll keep common code (UI components, API calls, helpers, constants) in separate folders, so every screen stays small and easy to read: <folders>. OK?" → **Yes, keep it separate** (recommended) / **Use other folders**. The answer goes into `docs/standards/code-rules.md`, the common pieces are built first, and every screen uses them
-- **Build** (`/sam:build-mockup`): the mockup **is the real screen** in "Mock Mode", built in the project's own frontend with its own UI kit
-- Data comes from mock JSON files shaped exactly like the API responses
-- Realistic data (Indian names, +91 phones, ₹ amounts), the same records across screens
-- Every state: normal, empty, loading, error, validation, and each role's view
-- A mock toolbar to switch state and role
-- Desktop and mobile
-- The **build-mockup-reviewer agent** compares the screen with its md file and saves screenshots (desktop + mobile, every state)
-- **Review** (`/sam:review-screen`): feedback recorded in the screen md, round by round
-- Each piece of feedback gets a type: **mockup only**, **API change** or **DB change** (DB changes go back through steps 5 → 6 → 7)
-- Approval needs **every screen reviewer** listed in `project.md`
-- After approval the screen is **locked**. Changes only through a change request.
-- Step 8 can start on each screen as soon as it is approved
+#### How to use it
 
-### 8. Build & test — `/sam:build-screen`
-One screen fully finished at a time: tables → APIs → rules & permissions → switch mock → real → tests → review → fix.
-- Order: login & roles → masters → main screens → reports & dashboards
-- Follows `project.md` and every file in `docs/standards/`
-- All shared code and values come from the common folders in `code-rules.md`: nothing is copied between screens, and no fixed values (statuses, messages, limits) are typed inside a screen
-- **Tests:** API tests · permission tests (every role × every API) · workflow tests · browser tests (desktop + mobile) · your own checklist
-- A separate test database, never real data
-- The **build-screen-reviewer agent** checks the code: the API matches the API md, permissions, validations, naming, basic security, copied code, fixed values inside screens, and common code that wasn't used
-- Bugs recorded in the screen md; fix → test again
-- All old tests run again after every change
-- Development checklist in the screen md
-- **Done** only when all tests pass, there are no open 🔴 high bugs, and you checked it yourself
+| You type | sam does |
+|---|---|
+| `/sam:build` | The next module that isn't done |
+| `/sam:build APT` | That module |
+| `/sam:build SCR-APT-01` | That screen. Already built and its spec changed since? It changes only what the change touches |
+| `/sam:build SCR-APT-01 showcase` | Sets the screen's design level in its spec first, then builds it. After a module code (`/sam:build APT basic`), it sets every screen in the module |
 
-### 9. Deployment — `/sam:deploy`
-- **Only when you type the command.** Never automatic.
-- Asks where to host, if `project.md` still says `(decide later)`
-- Checklist first: screens done, tests pass, no high bugs, no passwords in code, **Mock Mode OFF**, backup taken, error logging on
-- Deploy → open the live site and check it → broken? **Roll back** to the old version
-- Release notes in `docs/releases/vX.Y.md`
-- 3 environments: development, test, live
+Modules are built in this order: login and roles → master lists → the main modules → reports and dashboards.
 
-### Tool: Change requests — `/sam:change-request`
-Not a step: use it any time after step 2, whenever something already approved has to change.
-- **Bug** = doesn't work as approved → the Bugs section. **Change** = we want something different → a CR file.
-- **Impact analysis:** follows the IDs to find every affected requirement, rule, role, screen, table, API, workflow and test
-- You decide: approve / later / reject
-- Approved CRs go through the same steps, only for the affected parts, with the same reviewer agents (text-only changes take a shortcut)
-- Every touched file gets a Change History row naming the CR
+#### What one run does
 
-### Tool: Progress — `/sam:status`
-- Any time: every step's status, the open questions and whom they wait for, screens, bugs and change requests, and the next command
-- It only reads: it never changes a file
+1. **Specs.** Writes a spec for every screen of the module that doesn't have one yet (template 7.2), from the requirements, roles, workflows, screen list and database. An endpoint only this screen uses is written in its own spec; one that two or more screens use goes in `docs/api/shared.md`, and the specs link to it. A showcase screen's spec also gets a layout sketch. Things that aren't screens (messages, automatic jobs, documents such as receipts) get a short spec of their own, with only the sections that apply, and are built with their module.
+2. **One approval** for the module's specs. After **Approve**, the same run goes on to build them. Only approved specs are built. If `project.md` names other approvers (a team), sam also asks whether they have all approved (they read the spec files). If not, it stops, and `/sam:build` continues once they have. Who approved, and when, is written in the screen list.
+3. **Common code** (first run only). sam asks once where common code goes (UI components, API calls, helpers, constants), writes the answer into `docs/standards/code-rules.md`, and builds the common pieces first. No code is copied between screens, and no fixed values (statuses, messages, limits) are typed inside a screen.
+4. **Each screen**, in this order:
+   - **Database:** a missing column or table → sam adds it with the stack's migration, updates the table's md file and tells you. Changing or removing an existing column → it asks first, because built screens may use it.
+   - **Endpoints**, with their permissions and the rules they check
+   - **The screen**, at its design level, in the project's frontend with its own UI kit
+   - **Its tests**
+5. **Tests, fast by default:**
+   - For every endpoint: API tests (success, and each error) and permission tests (each role allowed or refused). They run after each screen, together with all earlier tests.
+   - Browser tests only for login, money (fees, payments) and screens whose spec says `Browser test: Yes`. They run once, at the end of the module.
+   - A separate test database, never real data.
+6. **Review.** At the end of the module, the **build reviewer** checks the module's code against its specs: endpoints, permissions, validations, naming, basic security, copied code, fixed values inside screens, and common code that wasn't used. ❌ Must-fix problems are fixed before the module is done.
+7. **Done.** A screen is 🎉 Done when its tests pass and it has no open 🔴 bug. Its spec's **Build Record** lists the files and the spec version it was built from. Then a short summary and the next command.
+
+A module too big for one run is saved after each screen; typing `/sam:build` again continues it.
+
+#### Changing a screen later
+
+- **A change** (we want something different): edit the spec, or tell sam what to change and it edits the spec. Then run `/sam:build SCR-…`. sam compares the spec with its Build Record and changes only what the change touches. It never wipes the screen and starts again.
+- **A bug** (it doesn't do what the spec says): it goes in the spec's Bugs table; sam fixes it and runs the tests again.
+- **Code changed by hand** that now disagrees with its spec: build stops and asks which one is right, then brings the other in line.
+
+#### Design levels
+
+Every screen has a design level, shown in the screen list and in its spec's Basic Info. Init suggests one for each screen; you can change it there, in the spec, or on the command.
+
+| Level | Use it for | What build does |
+|---|---|---|
+| `basic` | Screens staff use now and then: master lists, settings, simple forms | The UI kit's components as they come, and the design system. Normal, empty and error states. Works on desktop and mobile. Fastest |
+| `standard` (default) | Most screens | Everything in basic, plus loading and validation states, each role's view, spacing and type from `design-system.md`, and clear messages |
+| `showcase` | Screens that sell the app or get the most use: login, each role's home, the main flow (booking, paying), or any screen you choose | Everything in standard, plus a layout sketch in the spec (approved with the specs), polished details (a clear visual order, icons, pictures for empty states, small transitions), and screenshots on desktop and mobile, checked against the spec and the design system and fixed, up to 2 rounds. Slowest, and uses more of your limits |
+
+- Every level uses the same UI kit and design system, so the app still looks like one app. A level changes the polish, never what the screen does.
+- Changing the level of a built screen reworks only its look: its data, endpoints and tests stay.
+
+### 4.4 Tool: Progress — `/sam:status`
+
+Any time: each step's status, each module's screens (done of total), the open questions and whom they wait for, open bugs, and the next command. It only reads: it never changes a file.
+
+### 4.5 Projects started on 0.1
+
+StudentSync was set up with 0.1 and moves to 0.2 (decided 20-Dec-2026). Every 0.2 command except `/sam:status` notices a 0.1 project and offers to upgrade it first:
+
+- **Progress:** 0.1's steps 0–4 done → step 1 done; step 5 done → step 2 done. The progress table in `project.md` gets the 3 new rows.
+- **On the first `/sam:build`:** the 0.1 API files (`docs/api/<module>.md`) become the endpoints in each screen's spec, or in `docs/api/shared.md` when two or more screens use them, and the screen files from 0.1's step 4 become specs. Each module's specs are then approved as usual.
+- **Screens already built as mockups** are kept and finished (switched from mock data to the real endpoints), not built again.
+- Nothing is deleted until the module's specs are approved.
 
 ---
 
@@ -206,13 +192,13 @@ Not a step: use it any time after step 2, whenever something already approved ha
 
 ```
 docs/
-  project.md                    ← stack, people, hosting, standards, step progress
+  project.md                    ← stack, folders, people, standards, step progress
   standards/
     naming-rules.md
     api-rules.md
     db-rules.md
     design-system.md
-    code-rules.md               ← where common code lives (confirmed in step 7)
+    code-rules.md               ← where common code lives (asked in the first build)
   domain/
     overview.md
     glossary.md
@@ -223,28 +209,23 @@ docs/
     srs/                        ← SRS copy + its .extracted.md text; samples/ = the business's own papers
     modules.md
     non-functional.md
-    open-questions.md           ← every Q- question, from every step
+    open-questions.md           ← every Q- question
     srs-coverage.md
   roles.md
   workflows/
+    _index.md
     appointment.md
   screens/
-    _index.md                   ← every screen + its status, what isn't a screen, each role's menu
-    SCR-APT-01-book-appointment.md
-    SCR-APT-01/                 ← screenshots
+    _index.md                   ← the screen list (init), then each screen's status (build)
+    SCR-APT-01-book-appointment.md   ← the screen's spec (build)
+    SCR-APT-01/                 ← screenshots (showcase screens)
   database/
     _index.md                   ← every table + relationship diagram + the review result
     tables/
       appointments.md
     schema.sql                  ← or models, for MongoDB
   api/
-    _index.md
-    appointments.md
-  releases/
-    v1.0.md
-  change-requests/
-    _index.md
-    CR-001-online-consultation.md
+    shared.md                   ← endpoints that two or more screens use
 ```
 
 ---
@@ -257,11 +238,12 @@ All statuses and ID formats are defined in `shared/conventions.md`. The main one
 - **Screen status:**
 
   ```
-  📝 Draft → 🗄️ DB Mapped → 🔌 APIs Defined → 🟡 Mockup Ready → ✅ Approved → 🔨 In Dev → 🧪 Testing → 🎉 Done
+  📋 Listed → 📝 Spec written → ✅ Spec approved → 🔨 Building → 🎉 Done
+  ✏️ Spec changed: built, then its spec was edited; the next build updates it
   ```
 
-- **IDs:** `BR-07` (business rule), `LR-02` (legal rule), `APT` (module), `F-APT-03` (feature), `NFR-04`, `Q-12` (open question), `Receptionist` (role), `SCR-APT-01` (screen), `CR-001` (change request).
-- **Bugs:** 🐞 Open · 🔧 Fixed (to test again) · ✅ Closed. **Change requests:** ⏳ Waiting for decision · ✅ Approved · 🔨 In progress · 🎉 Done · ⏸️ Later · ❌ Rejected.
+- **IDs:** `BR-07` (business rule), `LR-02` (legal rule), `APT` (module), `F-APT-03` (feature), `NFR-04`, `Q-12` (open question), `Receptionist` (role), `SCR-APT-01` (screen). Endpoints are named by method and path (`POST /api/appointments`). Tests are numbered inside each spec (`T1`, `T2`, …).
+- **Bugs:** 🐞 Open · 🔧 Fixed (to test again) · ✅ Closed.
 
 ---
 
@@ -276,7 +258,7 @@ The real template is `skills/init/templates/project.md`. Filled in, it looks lik
 ```markdown
 # Project: Hospital Appointment System
 
-> Steps 0–9 · Last updated: 12-Dec-2026 · Set up with sam 0.1.0
+> Steps 1–3 · Last updated: 12-Dec-2026 · Set up with sam 0.2.0
 
 An appointment and billing system for a city hospital, for patients, doctors and the front desk.
 
@@ -298,17 +280,10 @@ An appointment and billing system for a city hospital, for patients, doctors and
 | Backend  | ./backend |
 
 ## People
-| Role | Name(s) |
-|------|---------|
-| Step approver | Samarth |
-| Screen reviewers (all must approve) | Samarth, Friend |
-
-## Hosting
-| Part     | Where |
-|----------|-------|
-| Frontend | (decide later) |
-| Backend  | (decide later) |
-| Database | (decide later) |
+| Role                                       | Name(s) |
+|--------------------------------------------|---------|
+| Approver                                   | Samarth |
+| Also approve each module's specs (a team)  | — (building alone) |
 
 ## Standards
 - [Naming rules](standards/naming-rules.md)
@@ -320,26 +295,24 @@ An appointment and billing system for a city hospital, for patients, doctors and
 ## Step Progress
 | # | Step | Command | Status | Approved on | Approved by |
 |---|------|---------|--------|-------------|-------------|
-| 0 | Setup | `/sam:init` | ✅ Done | 10-Dec-2026 | Samarth |
-| 1 | Domain knowledge | `/sam:learn-domain` | ✅ Done | 12-Dec-2026 | Samarth |
-| 2 | Requirements | `/sam:read-srs` | 🔄 Working | — | — |
-| 3 | Users & workflows | `/sam:map-users` | ⏳ Waiting | — | — |
-| … | … | … | … | … | … |
+| 1 | Setup and understanding | `/sam:init` | ✅ Done | 12-Dec-2026 | Samarth |
+| 2 | Database | `/sam:db` | 🔄 Working | — | — |
+| 3 | Build | `/sam:build` | ⏳ Waiting | — | — |
 
 ## Change History
 | Date | Change | Reason |
 |------|--------|--------|
-| 10-Dec-2026 | Created | Step 0 |
+| 10-Dec-2026 | Created | Step 1 |
 ```
 
-### 7.2 Screen — `docs/screens/SCR-XXX-NN-name.md`
+### 7.2 Screen spec — `docs/screens/SCR-XXX-NN-name.md`
 
-Step 4 writes sections 1–8 and 10, with the DB Column `—` and "Step N fills this" in sections 9 and 11–14. Steps 5–8 fill in the rest: the example shows them filled.
+The one place that says everything about a screen. Build writes it, you approve it, and build makes the code follow it.
 
-```markdown
+````markdown
 # SCR-APT-01: Book Appointment
 
-> Step 4 · Last updated: 14-Dec-2026
+> Step 3 · Last updated: 18-Dec-2026
 
 ## 1. Basic Info
 | Item         | Value                 |
@@ -350,94 +323,127 @@ Step 4 writes sections 1–8 and 10, with the DB Column `—` and "Step N fills 
 | Records      | Appointment, Patient  |
 | Who can open | Patient, Receptionist |
 | Device       | Both                  |
-| Status       | 📝 Draft              |
+| Design level | showcase              |
+| Browser test | Yes (the main flow)   |
+| Status       | 🎉 Done               |
 | Source       | SRS §4.2              |
 
 ## 2. Purpose
 Patient or receptionist books an appointment with a doctor.
 
-## 3. Fields
+## 3. Requirements Covered
+| Requirement | Met by                                  | Tested by | Status |
+|-------------|-----------------------------------------|-----------|--------|
+| F-APT-01    | Book button · POST /api/appointments    | T1, T2    | ✅     |
+| BR-01       | POST /api/appointments → 409 Slot taken | T3        | ✅     |
+| BR-03       | Date field: today to +30 days           | T4        | ✅     |
+
+## 4. Fields
 | Field   | Type     | Required | Validation                | Source   | DB Column                     |
 |---------|----------|----------|---------------------------|----------|-------------------------------|
 | Patient | Search   | Yes      | Must exist                | SRS §4.2 | appointments.patient_id       |
 | Doctor  | Dropdown | Yes      | Only active doctors       | SRS §4.2 | appointments.doctor_id        |
 | Date    | Date     | Yes      | Today to +30 days (BR-03) | BR-03    | appointments.appointment_date |
 
-## 4. Buttons
-| Button | Who sees it           | What happens                                  | Feature  | Rules |
-|--------|-----------------------|-----------------------------------------------|----------|-------|
-| Book   | Patient, Receptionist | (start) → Booked; an SMS goes out (F-APT-05)  | F-APT-01 | BR-01 |
+## 5. Buttons
+| Button | Who sees it           | What happens                                 | Feature  | Rules |
+|--------|-----------------------|----------------------------------------------|----------|-------|
+| Book   | Patient, Receptionist | (start) → Booked; an SMS goes out (F-APT-05) | F-APT-01 | BR-01 |
 
-## 5. Role Differences
-- Patient: Patient field is filled with self and can't be changed
+## 6. Role Differences
+- Patient: the Patient field is filled with self and can't be changed
 - Receptionist: can search any patient
 
-## 6. Business Rules
+## 7. Business Rules
 - BR-01: A doctor can't have two appointments in the same time slot
 
-## 7. Messages
+## 8. Messages
 | When       | Message                                        |
 |------------|------------------------------------------------|
 | Success    | "Appointment booked for 12 Dec, 10:00 AM"      |
 | Slot taken | "This slot was just booked. Pick another one." |
 
-## 8. Navigation
+## 9. Navigation
 - Comes from: Dashboard, Appointment List
 - Goes to: Appointment Details (after booking)
 
-## 9. APIs Used
-| API                        | For                 |
-|----------------------------|---------------------|
-| GET /api/doctors           | Doctor dropdown     |
-| POST /api/appointments     | Book button         |
+## 10. Endpoints
+Shared: `GET /api/doctors` (Doctor dropdown) → [shared.md](../api/shared.md)
 
-## 10. Open Questions
+### POST /api/appointments — Book Appointment
+| Item         | Value                    |
+|--------------|--------------------------|
+| Who can call | Patient, Receptionist    |
+| Feature      | F-APT-01                 |
+| Tables used  | appointments, time_slots |
+
+Request:
+```json
+{ "patientId": 101, "doctorId": 5, "appointmentDate": "2026-12-12", "slotId": 3, "reason": "Fever" }
+```
+
+Success (201):
+```json
+{ "success": true, "data": { "appointmentId": 5001, "status": "Booked" }, "message": "Appointment booked for 12 Dec, 10:00 AM" }
+```
+
+| Error | When                | Message                                        |
+|-------|---------------------|------------------------------------------------|
+| 400   | Date is in the past | "Please select today or a future date"         |
+| 403   | Not allowed         | "You are not allowed to do this"               |
+| 409   | Slot already taken  | "This slot was just booked. Pick another one." |
+
+- Rules checked: BR-01
+- After success: status → Booked; an SMS to the patient
+
+## 11. Layout (showcase screens only)
+```
+┌───────────────────────────────────────────────┐
+│ Book an appointment                           │
+│ [Doctor ▾  photo · fees]   [Date 📅]          │
+│ Free slots:  (10:00) (10:30) (11:00) …        │
+│ Reason [_____________________________]        │
+│                          [ Book appointment ] │
+└───────────────────────────────────────────────┘
+```
+
+## 12. Tests
+- [x] T1 API: book with valid data → 201, status Booked
+- [x] T2 Browser: a patient books a free slot → success message
+- [x] T3 API: book a taken slot → 409 (BR-01)
+- [x] T4 API: a date in the past → 400 (BR-03)
+- [x] T5 Permission: a Doctor calls POST /api/appointments → 403
+
+## 13. Open Questions
 The questions live in `docs/requirements/open-questions.md`; this list only points to them.
 - Q-14: Can a patient book for a family member?
 
-## 11. Mockup & Approval
-- Mockup route: /mockups/SCR-APT-01
-- Screenshots: [desktop](SCR-APT-01/desktop-normal.png) · [mobile](SCR-APT-01/mobile-normal.png)
+## 14. Build Record
+| Item              | Value |
+|-------------------|-------|
+| Built on          | 18-Dec-2026 |
+| From spec version | 17-Dec-2026 (Change History, row 2) |
+| Files             | backend/Controllers/AppointmentsController.cs · frontend/src/pages/appointments/BookAppointment.tsx · tests/… |
+| Tests             | 5 of 5 pass |
+| Review            | Module APT: 2 problems found, 2 fixed |
 
-### Review Rounds
-| Round | Date        | Feedback                       | Type        | Status  |
-|-------|-------------|--------------------------------|-------------|---------|
-| 1     | 12-Dec-2026 | Show doctor's fees in dropdown | API change  | ✅ Done |
-
-### Approval
-| Reviewer | Approved | Date |
-|----------|----------|------|
-| Samarth  | ⏳       | —    |
-| Friend   | ⏳       | —    |
-
-## 12. Development
-- [ ] Database tables created
-- [ ] APIs built
-- [ ] Permissions added
-- [ ] Switched from mock to real API
-- [ ] Code review passed
-
-## 13. Test Cases
-- [ ] Book with valid data → success message
-- [ ] Book an already-taken slot → error message (BR-01)
-- [ ] Patient cannot see other patients in search
-
-## 14. Bugs
+## 15. Bugs
 | # | Bug | Found by | Priority | Status |
 |---|-----|----------|----------|--------|
 
 ## Change History
-| Date        | Change  | Reason |
-|-------------|---------|--------|
-| 14-Dec-2026 | Created | Step 4 |
-```
+| Date        | Change                  | Reason  |
+|-------------|-------------------------|---------|
+| 16-Dec-2026 | Spec written            | Step 3  |
+| 17-Dec-2026 | Design level → showcase | Samarth |
+````
 
 ### 7.3 Table — `docs/database/tables/<table>.md`
 
 ```markdown
 # Table: appointments
 
-> Step 5 · Last updated: 15-Dec-2026
+> Step 2 · Last updated: 15-Dec-2026
 
 ## Entity
 Appointment
@@ -465,135 +471,41 @@ Stores every appointment booked by a patient with a doctor.
 ## Used by Screens
 - SCR-APT-01 Book Appointment
 
-## Used by APIs
+## Used by Endpoints
 - POST /api/appointments
 
 ## Change History
 | Date        | Change  | Reason |
 |-------------|---------|--------|
-| 15-Dec-2026 | Created | Step 5 |
+| 15-Dec-2026 | Created | Step 2 |
 ```
 
-### 7.4 API module — `docs/api/<module>.md`
+### 7.4 Shared endpoints — `docs/api/shared.md`
+
+Endpoints that two or more screens use, written once in the same format as a spec's section 10.
 
 ````markdown
-# APIs: Appointments
+# Shared Endpoints
 
-> Step 6 · Last updated: 16-Dec-2026
+> Step 3 · Last updated: 16-Dec-2026
 
-## POST /api/appointments — Book Appointment
+## GET /api/doctors — Active doctors
+| Item            | Value                              |
+|-----------------|------------------------------------|
+| Who can call    | Patient, Receptionist, Admin       |
+| Used by screens | SCR-APT-01, SCR-APT-02, SCR-DOC-01 |
+| Tables used     | doctors                            |
 
-| Item           | Value                     |
-|----------------|---------------------------|
-| Who can call   | Patient, Receptionist     |
-| Feature        | F-APT-01                  |
-| Used by screen | SCR-APT-01                |
-| Tables used    | appointments, time_slots  |
-
-### Request
+Success (200):
 ```json
-{ "patientId": 101, "doctorId": 5, "appointmentDate": "2026-12-12", "slotId": 3, "reason": "Fever" }
+{ "success": true, "data": [ { "id": 5, "name": "Dr. Meera Shah", "fees": 500 } ] }
 ```
-
-### Success Response (201)
-```json
-{ "success": true, "data": { "appointmentId": 5001, "status": "Booked" }, "message": "Appointment booked for 12 Dec, 10:00 AM" }
-```
-
-### Errors
-| Code | When                | Message                                    |
-|------|---------------------|--------------------------------------------|
-| 400  | Date is in the past | "Please select today or a future date"     |
-| 403  | Not allowed         | "You are not allowed to do this"           |
-| 409  | Slot already taken  | "This slot was just booked. Pick another." |
-
-### Business Rules Checked
-- BR-01: No double booking
-
-### After Success
-- Status → Booked
-- SMS sent to patient
 
 ## Change History
 | Date        | Change  | Reason |
 |-------------|---------|--------|
-| 16-Dec-2026 | Created | Step 6 |
+| 16-Dec-2026 | Created | Step 3 |
 ````
-
-### 7.5 Change request — `docs/change-requests/CR-NNN-name.md`
-
-```markdown
-# CR-001: Online Consultation
-
-> Change request · Last updated: 05-Jan-2027
-
-| Item     | Value                                 |
-|----------|---------------------------------------|
-| Asked by | Client                                |
-| Date     | 05-Jan-2027                           |
-| Reason   | Patients from other cities want video |
-| Priority | 🟡 Medium                             |
-| Status   | ⏳ Waiting for decision               |
-
-## What changes
-Patients can choose "Online consultation" when booking.
-
-## Impact Analysis
-| Area         | What changes                                     |
-|--------------|--------------------------------------------------|
-| Requirements | F-APT-01 (changed), F-APT-09 (new)               |
-| Rules        | BR-01                                            |
-| Roles        | Patient                                          |
-| Screens      | SCR-APT-01 (new "Type" field), SCR-APT-03        |
-| Database     | appointments → new column consultation_type      |
-| APIs         | POST /api/appointments (new field)               |
-| Workflow     | New status "Video Link Sent"                     |
-| Tests        | 6 to update, 4 new                               |
-
-## Size
-🟡 Medium (about 2–3 days)
-
-## Decision
-✅ Approved / ⏸️ Later / ❌ Rejected — reason:
-
-## Work
-- [ ] Requirements updated
-- [ ] DB changed + verified
-- [ ] API updated
-- [ ] Mockup updated + approved
-- [ ] Developed + tested
-- [ ] Deployed
-
-## Change History
-| Date        | Change  | Reason |
-|-------------|---------|--------|
-| 05-Jan-2027 | Created | CR-001 |
-```
-
-### 7.6 Release notes — `docs/releases/vX.Y.md`
-
-```markdown
-# Release v1.0 — 20-Dec-2026
-
-> Step 9 · Last updated: 20-Dec-2026
-
-## New screens
-- SCR-APT-01 Book Appointment
-
-## Bugs fixed
-- Booking in the past was allowed
-
-## Database changes
-- New table: appointments
-
-## Change requests included
-- —
-
-## Change History
-| Date        | Change  | Reason  |
-|-------------|---------|---------|
-| 20-Dec-2026 | Created | Step 9  |
-```
 
 ---
 
@@ -617,9 +529,9 @@ Patients can choose "Online consultation" when booking.
 - **Layer 3:** anything the settings can't do is asked for as an issue or pull request. The owner approves or rejects it, then releases a new version.
 
 **Locked rules (settings can't turn these off):**
-- The database review by a second agent, before the database design is approved (step 5)
-- Approval of a screen before its development (step 7 before step 8)
-- The deploy checklist, including Mock Mode OFF (step 9)
+- The database review by a second agent, before the database is approved (step 2)
+- A screen's spec is approved before its code is written (step 3)
+- The spec comes first: code never does something its spec doesn't say
 - The maker is never the checker
 - The md file formats and IDs
 
@@ -633,7 +545,10 @@ sam/
     plugin.json               ← name, version
     marketplace.json          ← lets developers install sam from GitHub
   shared/                     ← read by every skill
-    rules.md                  ← talk simply, golden rules, sources, safety, approval, re-runs
+    rules.md                  ← the short core: talk simply, golden rules, sources, safety, approval
+    running-again.md          ← read only when a step runs again
+    moving-up.md              ← read only when a part goes to a stronger model
+    answering-questions.md    ← read only when answers to questions are applied
     conventions.md            ← IDs, statuses, dates, file headers (locked formats)
     reading-documents.md      ← how to find and read an SRS (PDF, Word, md, images)
     templates/
@@ -647,69 +562,53 @@ sam/
   skills/
     init/
       SKILL.md
-      templates/project.md
+      templates/              ← project, overview, glossary, entities, business-rules, legal-rules,
+                                 modules, non-functional, srs-coverage, roles, workflows, screens-index
       defaults/               ← default standards, copied into each project
-    learn-domain/
-      SKILL.md
-      templates/              ← overview, glossary, entities, business-rules, legal-rules
-    read-srs/
-      SKILL.md
-      templates/              ← modules, non-functional, srs-coverage
-    status/SKILL.md
-    map-users/
-      SKILL.md
-      templates/              ← roles, workflows-index, workflow
-    list-screens/
-      SKILL.md
-      templates/              ← screens-index, screen
-    design-db/                ← later phases, like the rest below
+    db/
       SKILL.md
       templates/table.md
-    define-apis/
+    build/
       SKILL.md
-      templates/api.md
-    build-mockup/SKILL.md
-    review-screen/SKILL.md
-    build-screen/SKILL.md
-    deploy/
-      SKILL.md
-      templates/release.md
-    change-request/
-      SKILL.md
-      templates/cr.md
-  agents/                     ← one reviewer for each step that writes documents or code (steps 1–8)
-    learn-domain-reviewer.md  ← step 1
-    read-srs-reviewer.md      ← step 2
-    map-users-reviewer.md     ← step 3
-    list-screens-reviewer.md  ← step 4
-    design-db-reviewer.md     ← step 5: the 6 database checks (later phases, like the rest below)
-    define-apis-reviewer.md   ← step 6
-    build-mockup-reviewer.md  ← step 7: compares each screen with its md file, takes screenshots
-    build-screen-reviewer.md  ← step 8: checks the code
+      templates/              ← screen (the spec), shared-endpoints
+    status/SKILL.md
+  agents/
+    init-reviewer.md          ← step 1: everything init wrote, against the SRS
+    db-reviewer.md            ← step 2: the 6 database checks
+    build-reviewer.md         ← step 3: each module's code, against its specs
     expert.md                 ← any step: works out one hard part on a stronger model
   PLAN.md                     ← this file
-  README.md                   ← for GitHub visitors
+  README.md                   ← for GitHub visitors: install, then type the next command
 ```
 
 ---
 
 ## 10. Build roadmap
 
-Each phase: build the skills, each with its reviewer agent → review them → test them on an SRS → you approve → next phase.
+Each phase: build the skill with its reviewer → test it on an SRS → you approve → next phase.
 
-- [x] **Plan:** this file
-- [x] **Phase A, foundation:** `init`, `learn-domain`, `read-srs`, `status`, with a reviewer agent for steps 1 and 2 (built, reviewed, and tested on a practice SRS as PDF and as Word)
-- [ ] **Phase B, users & screens:** `map-users` (built and tested 11-Dec-2026, with its reviewer), `list-screens` (built and tested 12-Dec-2026, with its reviewer; fixes from the test added the same day)
-- [ ] **Phase C, data:** `design-db`, `define-apis`
-- [ ] **Phase D, design:** `build-mockup`, `review-screen`
-- [ ] **Phase E, build:** `build-screen` (with its tests)
-- [ ] **Phase F, release:** `deploy`, `change-request`
-- [ ] **Publish:** upload to GitHub, install it in a fresh project, run the full flow once
+- [x] **0.1:** the plan, and steps 0–4 with `status` (built and tested on a practice SRS, 10–12-Dec-2026)
+- [ ] **This redesign** (20-Dec-2026): approved
+- [ ] **Phase 1, `/sam:init`:** steps 0–4 merged into one skill with one reviewer; `rules.md` split into a short core and files read only when needed; the screen list with key fields and design levels. Test on the practice SRS ("Shiksha Coaching Classes")
+- [ ] **Phase 2, `/sam:db`** with the db reviewer. Test
+- [ ] **Phase 3, `/sam:build`** with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
+- [ ] **Phase 4, release 0.2.0:** `/sam:status` for 3 steps, a short README, the old commands removed, pushed to GitHub
+- **Later, only if needed:** deployment; mockups, for clients who must see screens before any code; a change-request tool (editing a spec and rebuilding covers most changes)
 
 ---
 
 ## 11. Still to decide
 
-- Test Phase A again on your own SRS when you have one (so far it was tested on a practice SRS, "Shiksha Coaching Classes")
-- GitHub repo: public (anyone can install) or private (only invited developers); then add a LICENSE
-- Online preview link for mockups: skipped for now (you develop alone); could be added later as an optional skill
+- **A plain `/sam` command** instead of `/sam:status`: check whether Claude Code allows a plugin command without the `:name` part.
+- **GitHub repo:** public (anyone can install) or private (only invited developers); then add a LICENSE.
+- **Test on a real SRS** as well as the practice one.
+
+---
+
+## 12. Left to the builder
+
+- How to fit steps 0–4 into one init skill without losing what their tests taught: the question limits (rules §10), "who sees what", the "not decided" list, the rule for an SRS that disagrees with itself, the screens people forget.
+- How build records the spec version a screen was built from (the date and Change History row, or a hash from a script).
+- Which parts of `rules.md` stay in the core, and which move to files read only when needed.
+- How showcase screenshots are taken (Playwright, from the project's test tools).
+- How each stack's migrations are made (EF Core migrations, Prisma, Flyway, …).

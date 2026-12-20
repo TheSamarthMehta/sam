@@ -1,6 +1,6 @@
 {
   "name": "sam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec → Approve → Make: Claude Code skills that take any software project from its SRS to a live app, one approved step at a time, tracked in md files.",
   "author": {
     "name": "Samarth Mehta"
