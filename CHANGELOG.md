@@ -2,24 +2,33 @@
 
 Every change to sam that a user would notice is written here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow [Semantic Versioning](https://semver.org/): see [CONTRIBUTING.md](CONTRIBUTING.md#version-numbers).
 
-## [Unreleased] — 0.2.0
+## [Unreleased]
 
-Planned in [PLAN.md](PLAN.md), not built yet. It stays on the `v0.2-three-steps` branch until it is built and tested.
+The rest of 0.2.0 ([PLAN.md](PLAN.md) §10): the commands `/sam:init`, `/sam:db` and `/sam:build` with their reviewers, `/sam:status` for the 3 steps, and 0.1.0's step commands removed (`/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users` and `/sam:list-screens` merge into `/sam:init`).
+
+## [0.2.0-alpha.1] — 2026-12-20
+
+A first look at 0.2.0: its plan, rules and file formats. **The commands are still 0.1.0's, made for 0.1.0's rules:** to use sam on a project, install 0.1.0 until 0.2.0 is out (see the README).
 
 ### Changed
-- 3 steps instead of 10: `/sam:init` (setup, domain, requirements, users and the screen list), `/sam:db` (the database) and `/sam:build` (the screens, one module at a time).
-- One spec per screen, in the screen's own folder (`spec.md`, `desktop/`, `mobile/`), holding its endpoints, tests and Build Record. Every change to a screen starts in its spec.
-- Design levels for screens: `basic`, `standard` (the default) and `showcase`.
-- One reviewer and one approval per step (per module in build), and summaries of at most 8 lines.
-- `/sam:init` asks whether you build alone or with a team.
+- 3 steps instead of 10: `/sam:init` (setup, domain, requirements, users and the screen list), `/sam:db` (the database) and `/sam:build` (the screens, one module at a time), each with one reviewer and one approval (one per module in build).
+- One spec per screen, in the screen's own folder (`spec.md`, with its screenshots in `desktop/` and `mobile/`), holding its endpoints, tests, Build Record and bugs. Every change to a screen starts in its spec. Endpoints that several screens use go in `docs/api/shared.md`.
+- Screen statuses: 📋 Listed → 📝 Spec written → ✅ Spec approved → 🔨 Building → 🎉 Done, and ✏️ Spec changed.
+- Design levels for screens: `basic`, `standard` (the default) and `showcase`, defined in the default design system.
+- The shared rules: a core that every step reads (`shared/rules.md`, half its old size), and files read only when needed: running a step again, writing questions, answering them, moving a part to a stronger model, and upgrading from 0.1.
+- A step that runs again reads where things stand instead of showing a menu. Answers to questions can be typed after the command (`/sam:init Q-03: (b)`).
+- Approval summaries have at most 8 lines.
+- The default standards: common code and the brand are decided in the first `/sam:build`; fast tests (browser tests only for login, money and screens that ask for one); database changes after approval. Mock Mode is gone.
+- `docs/project.md`: the 3-step progress table, and People asks whether you build alone or with a team.
+- `check_links.py` finds each screen's spec in its own folder.
+- The README describes the three commands.
 
 ### Added
-- An upgrade for projects started on 0.1.0 (PLAN.md §4.5).
+- How to upgrade a project started on 0.1.0 (`shared/upgrading-from-0.1.md`).
 - This changelog, and a guide to version numbers and commit messages ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ### Removed
-- Mockups in Mock Mode, the separate API step, deployment and change requests: parked for later (PLAN.md §10).
-- `/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users` and `/sam:list-screens`: merged into `/sam:init`.
+- From the plan and the rules: mockups in Mock Mode, the separate API step, deployment and change requests. They are parked for later (PLAN.md §10).
 
 ## [0.1.0] — 2026-12-12
 
@@ -35,5 +44,6 @@ The first version: steps 0–4 of the original plan, and progress.
 - A reviewer agent for each of steps 1–4, and the `expert` agent for hard parts.
 - Scripts for Word and PDF files, SRS changes and the links between documents, with tests.
 
-[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.1.0...v0.2-three-steps
+[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.1...HEAD
+[0.2.0-alpha.1]: https://github.com/TheSamarthMehta/sam/compare/v0.1.0...v0.2.0-alpha.1
 [0.1.0]: https://github.com/TheSamarthMehta/sam/releases/tag/v0.1.0

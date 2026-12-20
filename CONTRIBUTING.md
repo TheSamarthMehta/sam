@@ -26,14 +26,18 @@ sam uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`, for ex
 - When one part goes up, the parts after it go back to 0: 0.2.3 → 0.3.0.
 - Below 1.0.0, a MINOR version may change the files sam writes. The changelog then says so, and sam upgrades older projects itself where it can, as 0.2.0 does for projects started on 0.1.0.
 - The version lives in one place: `"version"` in `.claude-plugin/plugin.json`. The changelog, the git tag and the header of PLAN.md follow it.
-- A version still being built stays on its own branch (for example `v0.2-three-steps`), so `main` is always the version people install.
+- `main` is what people install. A version that isn't finished goes there as a **pre-release**, `0.2.0-alpha.1`, `0.2.0-alpha.2` …, and the changelog and the README say what works in it. The finished version drops the suffix: `0.2.0`. Every version, pre-releases too, gets a different number, because Claude Code keeps each installed version in its own folder.
+- A tagged version never changes, so anyone can still install it (the README says how).
 
 ## Releasing (owner)
 
-1. In CHANGELOG.md, rename `## [Unreleased]` to the version and the day: `## [0.2.0] — 2027-01-05`, and add its link at the bottom.
-2. Check that `.claude-plugin/plugin.json` and the header of PLAN.md give the same version.
-3. Merge the branch into `main`, and tag the merge: `git tag -a v0.2.0 -m "sam 0.2.0"`.
-4. Push `main` and the tag: `git push origin main v0.2.0`.
+The same for a pre-release (`0.2.0-alpha.2`) and a finished version (`0.2.0`):
+
+1. In CHANGELOG.md, move what is under `## [Unreleased]` into a new section with the version and the day, such as `## [0.2.0] — 2027-01-05`, and add its link at the bottom.
+2. Set the version in `.claude-plugin/plugin.json`, and check that the header of PLAN.md and the README's Status line agree with it.
+3. Check the plugin (`claude plugin validate .`) and run the script tests.
+4. Commit on `main` (`chore(release): 0.2.0`), and tag the commit: `git tag -a v0.2.0 -m "sam 0.2.0"`.
+5. Push `main` and the tag: `git push origin main v0.2.0`.
 
 ## Commit messages
 

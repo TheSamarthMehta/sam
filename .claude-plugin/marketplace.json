@@ -4,13 +4,13 @@
     "name": "Samarth Mehta"
   },
   "metadata": {
-    "description": "The sam skills: Spec → Approve → Make, from SRS to a live app."
+    "description": "The sam skills: Spec → Approve → Make, from an SRS to working, tested screens."
   },
   "plugins": [
     {
       "name": "sam",
       "source": "./",
-      "description": "Spec → Approve → Make: take any software project from its SRS to a live app, one approved step at a time, tracked in md files."
+      "description": "Spec → Approve → Make: take any software project from its SRS to working, tested screens in three commands, one approved step at a time, tracked in md files."
     }
   ]
 }
