@@ -5,7 +5,7 @@
 ## 1. Find the document
 
 1. If the user typed a path after the command, use it.
-2. If an earlier step already chose the SRS, use it **without asking**. The "SRS" row of "How this file was made" in `docs/domain/overview.md` gives the original's path, and its copy is in `docs/requirements/srs/`. Check two things:
+2. If sam already chose the SRS (an earlier run of `/sam:init`), use it **without asking**. The "SRS" row of "How this file was made" in `docs/domain/overview.md` gives the original's path, and its copy is in `docs/requirements/srs/`. Check two things:
    - **Has it changed?** Run `srs_check.py` (section 2) on the **original** and the text copy: sam's own copy never changes, so checking the copy proves nothing. If the original is gone, use the copy, and say so.
    - **Is there a newer one?** Run the Glob patterns of item 4 again. A file that looks like an SRS, isn't the known one, and is newer than it (for example `… v1.1.pdf`) may be a new version: ask (AskUserQuestion, header `New SRS`) as section 2 says for CHANGED.
 3. Otherwise look in `docs/requirements/srs/`. Ignore `*.extracted.md` files, `*.old-*` files, the `samples/` folder (the business's papers), and the `*.extracted/` and `*.media/` folders: they are sam's copies.
@@ -29,11 +29,11 @@
   ```
 
   The scripts in section 3 write this line themselves. Keep the original's section numbers (`4.2`) and page markers (`--- Page 12 ---`), so later steps can point to them.
-- **Record where the original is:** its path from the project folder, such as `client-docs/Hospital-SRS-v2.pdf`. Step 1 writes it in the "SRS" row of "How this file was made" in `overview.md`, and later steps check that file for changes.
+- **Record where the original is:** its path from the project folder, such as `client-docs/Hospital-SRS-v2.pdf`. `/sam:init` writes it in the "SRS" row of "How this file was made" in `overview.md`, and later runs check that file for changes.
 - **Reuse or extract again?** If a text copy already exists, run `python "<sam folder>/scripts/srs_check.py" "<the original SRS file>" "<its .extracted.md>"`:
   - **SAME:** reuse the text copy.
   - **MISSING:** extract it.
-  - **CHANGED:** the SRS has a new version with the same name. Ask (AskUserQuestion, header `New SRS`): **Use the new one** / **Keep the old one**. To use the new one, rename the old copy and its text to `<name>.old-<date>.<ext>` and `<name>.old-<date>.<ext>.extracted.md`, then copy and extract again. Tell the user that steps 1 and 2 should be run again to include the changes.
+  - **CHANGED:** the SRS has a new version with the same name. Ask (AskUserQuestion, header `New SRS`): **Use the new one** / **Keep the old one**. To use the new one, rename the old copy and its text to `<name>.old-<date>.<ext>` and `<name>.old-<date>.<ext>.extracted.md`, then copy and extract again, and update the files from it (`running-again.md`). Outside `/sam:init`, tell the user to run `/sam:init` to include the changes. The database and the specs may then need a check too.
 
 ## 3. By file type
 
@@ -52,7 +52,7 @@ Run the scripts with `python`. If `python` is missing or prints "Python was not 
 
 ## 4. Read all of it
 
-- Read the **whole** document, not just the beginning. Go part by part, and save what you find after each part (`rules.md` §7, "Save as you go").
+- Read the **whole** document, not just the beginning. Go part by part, and save what you find after each part (`rules.md` §7).
 - **A part** is one module or topic of the document: usually one numbered section (§2), or one sub-section (§3.1) when a section covers several modules. Keep a part to about 10 pages; join short neighbouring sections.
 - Note the section (`§4.2`), page (`p.12`) or heading of everything you use, for the Source column.
 - Tables, footnotes, appendices, pictures and "TBD" or "to be decided" notes matter. Read them too.
