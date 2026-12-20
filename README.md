@@ -2,7 +2,7 @@
 
 Claude Code skills that take **any** software project from its SRS to a live app, one approved step at a time. Everything is tracked in md files inside the project: no Jira, no extra tools.
 
-> **Status:** steps 0–4 (`init`, `learn-domain`, `read-srs`, `map-users`, `list-screens`) and `status` are built; the other skills are planned. The full design is in [PLAN.md](PLAN.md).
+> **Status:** version 0.1.0 is what you install: steps 0–4 (`init`, `learn-domain`, `read-srs`, `map-users`, `list-screens`) and `status`. Version 0.2.0, with 3 steps (`init`, `db`, `build`), is planned in [PLAN.md](PLAN.md) and being built on the `v0.2-three-steps` branch. What changed in each version: [CHANGELOG.md](CHANGELOG.md). Version numbers, commit messages and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 
