@@ -455,6 +455,20 @@ class CheckLinksTest(unittest.TestCase):
             ("SCREEN", "the file name should start with the screen's ID, SCR-FEE-02"),
             ("SCREEN", "the title doesn't start with a screen ID: # SCR-<MODULE>-<NN>: <name>")])
 
+    def test_a_spec_in_the_screens_own_folder_is_its_file(self):
+        """sam 0.2: docs/screens/SCR-FEE-01-fee-payment-list/spec.md, next to its screenshots."""
+        self.project()
+        self.screens(files={"SCR-FEE-01-fee-payment-list/spec.md": self.list_screen(),
+                            "SCR-FEE-02-fee-rules/spec.md": self.rules_screen()})
+        self.assertEqual(self.problems(), [])
+
+    def test_a_screen_folder_needs_a_matching_name(self):
+        self.project()
+        self.screens(files={"SCR-FEE-01-fee-payment-list/spec.md": self.list_screen(),
+                            "SCR-FEE-09-fee-rules/spec.md": self.rules_screen()})
+        self.assertEqual(self.problems(), [
+            ("SCREEN", "the folder name should start with the screen's ID, SCR-FEE-02")])
+
     def test_an_index_row_needs_a_screen_file(self):
         self.project()
         self.screens(rows=LIST_ROW + RULES_ROW + RULES_ROW.replace("SCR-FEE-02", "SCR-FEE-03"))

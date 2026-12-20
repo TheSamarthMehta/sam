@@ -54,11 +54,12 @@ Once step 4 has written screens/, it also lists:
 
 An item is defined by a row of a table whose first header cell is "ID"
 (business rules, legal rules, features, NFRs, open questions). A screen is
-defined by its own file in screens/, whose title starts with its ID
-("# SCR-APT-01: Book Appointment"). Anywhere else, an ID only has to point to
-an item that exists. A struck-through item, a question whose Status is
-"❌ Dropped", and a screen whose Source says "❌ Removed" are kept as history:
-their own links need no link back.
+defined by its spec, in its own folder (screens/SCR-APT-01-book-appointment/
+spec.md; in sam 0.1, its own file screens/SCR-APT-01-book-appointment.md),
+whose title starts with its ID ("# SCR-APT-01: Book Appointment"). Anywhere
+else, an ID only has to point to an item that exists. A struck-through item,
+a question whose Status is "❌ Dropped", and a screen whose Source says
+"❌ Removed" are kept as history: their own links need no link back.
 
 Four kinds of link need no link back:
   - between two items of the same kind ("see also": BR-07 -> BR-32)
@@ -98,6 +99,7 @@ SYSTEM = "system"
 PAREN_RE = re.compile(r"\([^)]*\)")
 SCREENS_DIR = "screens"
 SCREENS_INDEX = "screens/_index.md"
+SPEC_FILE = "spec.md"  # sam 0.2: each screen's spec, in the screen's own folder
 # "SCR-APT-01: Book Appointment", or "~~SCR-APT-03~~: ..." for a removed screen.
 SCREEN_TITLE_RE = re.compile(r"(~~)?(SCR-[A-Z]{3}-\d{2,})(?![\w-])")
 # "Who can open" words that stand for every role: before login, and once logged in.
@@ -256,9 +258,12 @@ class Docs:
         in_screens = rel.startswith(SCREENS_DIR + "/")
         self.has_screens = self.has_screens or in_screens
         self.has_index = self.has_index or rel == SCREENS_INDEX
-        # A screen file: screens/SCR-APT-01-book-appointment.md (not the index, not a subfolder).
+        # A screen file: the spec in the screen's own folder, screens/SCR-APT-01-book-appointment/spec.md
+        # (sam 0.2), or screens/SCR-APT-01-book-appointment.md (sam 0.1). Not the index.
+        inner = rel[len(SCREENS_DIR) + 1:]
         screen = None
-        if in_screens and rel != SCREENS_INDEX and "/" not in rel[len(SCREENS_DIR) + 1:]:
+        if in_screens and rel != SCREENS_INDEX and (
+                "/" not in inner or (inner.count("/") == 1 and inner.endswith("/" + SPEC_FILE))):
             screen = {"file": rel, "line": 1, "id": None, "struck": False, "info": {}, "buttons": [],
                       "comes from": {}, "goes to": {}}
         start = len(self.mentions)
@@ -628,10 +633,12 @@ def check_screens(docs):
     live = {}
     for item, screen in sorted(docs.screens.items()):
         rel, number, info = screen["file"], screen["line"], screen["info"]
-        name = rel.rsplit("/", 1)[-1]
-        if name != item + ".md" and not name.startswith(item + "-"):
-            problems.append((rel, number, "SCREEN", "the file name should start with the screen's ID, %s"
-                             % item))
+        parts = rel.split("/")
+        in_folder = parts[-1] == SPEC_FILE and len(parts) == 3
+        name = parts[-2] if in_folder else parts[-1]
+        if name not in (item, item + ".md") and not name.startswith(item + "-"):
+            problems.append((rel, number, "SCREEN", "the %s name should start with the screen's ID, %s"
+                             % ("folder" if in_folder else "file", item)))
         code = item.split("-")[1]
         if modules and code not in modules:
             problems.append((rel, number, "SCREEN", "%s: modules.md has no module %s" % (item, code)))
