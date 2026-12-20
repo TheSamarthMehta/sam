@@ -1,7 +1,7 @@
 # sam — Spec → Approve → Make
 
 > The master plan for the **sam** skills. Every decision we agreed on is written here.
-> Last updated: 20-Dec-2026 · Version 0.2.0-alpha.1: the rules and formats of the 3 steps are written; their commands are not built yet (the plugin still has 0.1.0's commands, steps 0–4 of the old plan)
+> Last updated: 20-Dec-2026 · Version 0.2.0-alpha.2: the rules and formats of the 3 steps are written, and `/sam:build` is in; `/sam:init` and `/sam:db` are not built yet (the plugin still has 0.1.0's commands, steps 0–4 of the old plan)
 
 ---
 
@@ -596,9 +596,10 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 - [x] **0.1:** the plan, and steps 0–4 with `status` (built and tested on a practice SRS, 10–12-Dec-2026)
 - [ ] **This redesign** (20-Dec-2026): approved
 - [x] **0.2.0-alpha.1** (20-Dec-2026): the shared rules for 3 steps (`rules.md` split into a core and files read only when needed), the conventions, the default standards, the project template, the README, and `check_links.py` for one folder per screen. StudentSync moved to the 0.2 layout
+- [x] **0.2.0-alpha.2** (20-Dec-2026): `/sam:build` written (the skill, the templates of a screen spec and of the shared endpoints, the build reviewer). Followed by hand on StudentSync's login module: 3 of its 4 screens 🎉 Done, 70 API tests and the login browser test passing
 - [ ] **Phase 1, `/sam:init`:** steps 0–4 merged into one skill with one reviewer; the screen list with key fields and design levels. Test on the practice SRS ("Shiksha Coaching Classes")
 - [ ] **Phase 2, `/sam:db`** with the db reviewer. Test
-- [ ] **Phase 3, `/sam:build`** with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
+- [ ] **Phase 3, `/sam:build`** (written in alpha.2; still to run as the installed command, with its reviewer) with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
 - [ ] **Phase 4, release 0.2.0:** `/sam:status` for 3 steps, the old commands removed, the README's status line updated
 - **Later, only if needed:** deployment; mockups, for clients who must see screens before any code; a change-request tool (editing a spec and rebuilding covers most changes)
 

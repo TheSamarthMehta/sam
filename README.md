@@ -2,7 +2,7 @@
 
 Claude Code skills that take **any** software project from its SRS to working, tested screens, in three commands. You approve each step before the next one starts, and everything is tracked in md files inside your project: no Jira, no extra tools.
 
-> **Status: 0.2.0-alpha.1, a first look at version 0.2.0.** Its plan, rules and file formats are written; its three commands are being built ([PLAN.md](PLAN.md) §10). Until they are ready, the plugin still carries 0.1.0's commands (`/sam:init`, `/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users`, `/sam:list-screens`, `/sam:status`), which were made for 0.1.0's rules. To use sam on a project today, install 0.1.0 (see [Install](#install)). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+> **Status: 0.2.0-alpha.2, a first look at version 0.2.0.** Its plan, rules and file formats are written, and its first command, `/sam:build`, is in; the other two are being built ([PLAN.md](PLAN.md) §10). Until they are ready, the plugin also carries 0.1.0's commands (`/sam:init`, `/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users`, `/sam:list-screens`, `/sam:status`), which were made for 0.1.0's rules. To use sam on a project today, install 0.1.0 (see [Install](#install)). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## How it works
 
@@ -27,7 +27,7 @@ In Claude Code:
 /plugin install sam@sam
 ```
 
-This installs the newest version (now 0.2.0-alpha.1). To install 0.1.0, the last finished version, get its files and add that folder instead:
+This installs the newest version (now 0.2.0-alpha.2). To install 0.1.0, the last finished version, get its files and add that folder instead:
 
 ```
 git clone --branch v0.1.0 https://github.com/TheSamarthMehta/sam sam-0.1.0

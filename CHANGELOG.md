@@ -4,7 +4,17 @@ Every change to sam that a user would notice is written here, newest first. The 
 
 ## [Unreleased]
 
-The rest of 0.2.0 ([PLAN.md](PLAN.md) §10): the commands `/sam:init`, `/sam:db` and `/sam:build` with their reviewers, `/sam:status` for the 3 steps, and 0.1.0's step commands removed (`/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users` and `/sam:list-screens` merge into `/sam:init`).
+The rest of 0.2.0 ([PLAN.md](PLAN.md) §10): the commands `/sam:init` and `/sam:db` with their reviewers, `/sam:status` for the 3 steps, and 0.1.0's step commands removed (`/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users` and `/sam:list-screens` merge into `/sam:init`).
+
+## [0.2.0-alpha.2] — 2026-12-20
+
+The first command of 0.2.0: `/sam:build`. **The other commands are still 0.1.0's.** `/sam:build` needs a project in the 0.2 layout with its database approved; a project started on 0.1.0 is offered the upgrade first (`shared/upgrading-from-0.1.md`).
+
+### Added
+- `/sam:build`: builds one module at a time. It writes the module's missing screen specs, asks for one approval, makes the common code on the first run, then builds each screen (its database change, endpoints, screen and tests) and records it in the spec's Build Record. Browser tests only for login, money and screens that ask for one. It also changes a built screen whose spec changed, fixes its bugs and sets its design level.
+- The templates of a screen spec and of `docs/api/shared.md`.
+- The `build-reviewer` agent: checks a built module once, on Opus (endpoints, permissions, errors, security, the screens, the code rules and the tests). It only reads.
+- Specs of things that aren't screens go in `docs/screens/not-screens/`.
 
 ## [0.2.0-alpha.1] — 2026-12-20
 
@@ -44,6 +54,7 @@ The first version: steps 0–4 of the original plan, and progress.
 - A reviewer agent for each of steps 1–4, and the `expert` agent for hard parts.
 - Scripts for Word and PDF files, SRS changes and the links between documents, with tests.
 
-[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.1...HEAD
+[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.2...HEAD
+[0.2.0-alpha.2]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.1...v0.2.0-alpha.2
 [0.2.0-alpha.1]: https://github.com/TheSamarthMehta/sam/compare/v0.1.0...v0.2.0-alpha.1
 [0.1.0]: https://github.com/TheSamarthMehta/sam/releases/tag/v0.1.0
