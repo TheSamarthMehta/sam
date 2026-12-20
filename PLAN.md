@@ -1,7 +1,7 @@
 # sam — Spec → Approve → Make
 
 > The master plan for the **sam** skills. Every decision we agreed on is written here.
-> Last updated: 20-Dec-2026 · Version 0.2.0 planned: 3 steps (not built yet; the installed 0.1.0 has steps 0–4 of the old plan)
+> Last updated: 20-Dec-2026 · Version 0.2.0-alpha.1: the rules and formats of the 3 steps are written; their commands are not built yet (the plugin still has 0.1.0's commands, steps 0–4 of the old plan)
 
 ---
 
@@ -61,7 +61,7 @@ Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step r
 
 ### Speed rules, for every step
 
-- **Read little.** `shared/rules.md` is a short core, about 5 KB, that every step reads. Running a step again, moving a part up to a stronger model and applying answers to questions each have their own file, read only when needed.
+- **Read little.** `shared/rules.md` is the core that every step reads: about 14 KB, half of 0.1's (the first aim, about 5 KB, would have dropped rules that 0.1's tests taught). Running a step again, writing questions, applying answers to them, moving a part up to a stronger model and upgrading from 0.1 each have their own file, read only when needed.
 - **One reviewer per step** (per module in build), never one per part. It reads only what it checks.
 - **One approval** per step, with AskUserQuestion: **Approve** / **Change something** / **Not yet**.
 - **Short summaries:** at most 8 lines: what to check first, the 🔴 questions, the files written, the next command. Review results and model details go in the files, not the summary.
@@ -100,7 +100,7 @@ Replaces 0.1's steps 0–4 (`init`, `learn-domain`, `read-srs`, `map-users`, `li
 4. **Requirements:** modules with 3-letter codes, numbered features linked to their rules, non-functional requirements with numbers, and a coverage check that nothing in the SRS was missed.
 5. **Users:** roles, user counts, who sees which records, the permissions table (role × feature), and the workflows (stages, moves and a diagram) of everything that moves through stages.
 6. **Screen list** (`docs/screens/_index.md`): every screen with its module, kind, who can open it, its features, its **key fields** and a suggested **design level** (section 4.3); the things that aren't screens; each role's menu. It still reminds you of the screens people forget (login, forgot and change password, user accounts, master lists, settings, a home screen for each role). There are no screen files yet: build writes the specs.
-7. **Open questions** for the client, in one file, within the limits of rules §10: only what the sources don't answer, money, tax and approval decisions never assumed, and one question with numbered items instead of many of the same shape.
+7. **Open questions** for the client, in one file, within the limits of `shared/writing-questions.md`: only what the sources don't answer, money, tax and approval decisions never assumed, and one question with numbered items instead of many of the same shape.
 
 Then one reviewer checks it all against the SRS, `scripts/check_links.py` checks the links, and you approve once.
 
@@ -179,10 +179,10 @@ Any time: each step's status, each module's screens (done of total), the open qu
 
 ### 4.5 Projects started on 0.1
 
-StudentSync was set up with 0.1 and moves to 0.2 (decided 20-Dec-2026). Every 0.2 command except `/sam:status` notices a 0.1 project and offers to upgrade it first:
+StudentSync was set up with 0.1 and was moved to 0.2 on 20-Dec-2026. Every 0.2 command except `/sam:status` notices a 0.1 project and offers to upgrade it first, all at once (the steps are in `shared/upgrading-from-0.1.md`):
 
 - **Progress:** 0.1's steps 0–4 done → step 1 done; step 5 done → step 2 done. The progress table in `project.md` gets the 3 new rows.
-- **On the first `/sam:build`:** the 0.1 API files (`docs/api/<module>.md`) become the endpoints in each screen's spec, or in `docs/api/shared.md` when two or more screens use them, and the screen files from 0.1's step 4 become specs. Each module's specs are then approved as usual.
+- **Specs:** the screen files from 0.1's step 4 become specs, and the 0.1 API files (`docs/api/<module>.md`) become the endpoints in each screen's spec, or in `docs/api/shared.md` when two or more screens use them. Each module's specs are then approved on its first `/sam:build`.
 - **Files:** each 0.1 screen file and its screenshots folder move into one folder per screen. The file becomes `spec.md`, `desktop-normal.png` becomes `desktop/normal.png`, and the same for `mobile-…`.
 - **Screens already built as mockups** are kept and finished (switched from mock data to the real endpoints), not built again.
 - Nothing is deleted until the module's specs are approved.
@@ -549,11 +549,13 @@ sam/
     plugin.json               ← name, version
     marketplace.json          ← lets developers install sam from GitHub
   shared/                     ← read by every skill
-    rules.md                  ← the short core: talk simply, golden rules, sources, safety, approval
+    rules.md                  ← the core: talk simply, golden rules, sources, safety, saving, approval
     running-again.md          ← read only when a step runs again
-    moving-up.md              ← read only when a part goes to a stronger model
+    writing-questions.md      ← read only when a question is written
     answering-questions.md    ← read only when answers to questions are applied
-    conventions.md            ← IDs, statuses, dates, file headers (locked formats)
+    moving-up.md              ← read only when a part goes to a stronger model
+    upgrading-from-0.1.md     ← read only for a project set up with sam 0.1
+    conventions.md            ← IDs, statuses, dates, file headers, folders, a spec's sections (locked formats)
     reading-documents.md      ← how to find and read an SRS (PDF, Word, md, images)
     templates/
       open-questions.md
@@ -593,10 +595,11 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 
 - [x] **0.1:** the plan, and steps 0–4 with `status` (built and tested on a practice SRS, 10–12-Dec-2026)
 - [ ] **This redesign** (20-Dec-2026): approved
-- [ ] **Phase 1, `/sam:init`:** steps 0–4 merged into one skill with one reviewer; `rules.md` split into a short core and files read only when needed; the screen list with key fields and design levels. Test on the practice SRS ("Shiksha Coaching Classes")
+- [x] **0.2.0-alpha.1** (20-Dec-2026): the shared rules for 3 steps (`rules.md` split into a core and files read only when needed), the conventions, the default standards, the project template, the README, and `check_links.py` for one folder per screen. StudentSync moved to the 0.2 layout
+- [ ] **Phase 1, `/sam:init`:** steps 0–4 merged into one skill with one reviewer; the screen list with key fields and design levels. Test on the practice SRS ("Shiksha Coaching Classes")
 - [ ] **Phase 2, `/sam:db`** with the db reviewer. Test
 - [ ] **Phase 3, `/sam:build`** with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
-- [ ] **Phase 4, release 0.2.0:** `/sam:status` for 3 steps, a short README, the old commands removed, pushed to GitHub
+- [ ] **Phase 4, release 0.2.0:** `/sam:status` for 3 steps, the old commands removed, the README's status line updated
 - **Later, only if needed:** deployment; mockups, for clients who must see screens before any code; a change-request tool (editing a spec and rebuilding covers most changes)
 
 ---
@@ -613,6 +616,5 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 
 - How to fit steps 0–4 into one init skill without losing what their tests taught: the question limits (rules §10), "who sees what", the "not decided" list, the rule for an SRS that disagrees with itself, the screens people forget.
 - How build records the spec version a screen was built from (the date and Change History row, or a hash from a script).
-- Which parts of `rules.md` stay in the core, and which move to files read only when needed.
 - How showcase screenshots are taken (Playwright, from the project's test tools).
 - How each stack's migrations are made (EF Core migrations, Prisma, Flyway, …).

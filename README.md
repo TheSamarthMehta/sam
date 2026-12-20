@@ -1,8 +1,22 @@
 # sam — Spec → Approve → Make
 
-Claude Code skills that take **any** software project from its SRS to a live app, one approved step at a time. Everything is tracked in md files inside the project: no Jira, no extra tools.
+Claude Code skills that take **any** software project from its SRS to working, tested screens, in three commands. You approve each step before the next one starts, and everything is tracked in md files inside your project: no Jira, no extra tools.
 
-> **Status:** version 0.1.0 is what you install: steps 0–4 (`init`, `learn-domain`, `read-srs`, `map-users`, `list-screens`) and `status`. Version 0.2.0, with 3 steps (`init`, `db`, `build`), is planned in [PLAN.md](PLAN.md) and being built on the `v0.2-three-steps` branch. What changed in each version: [CHANGELOG.md](CHANGELOG.md). Version numbers, commit messages and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
+> **Status: 0.2.0-alpha.1, a first look at version 0.2.0.** Its plan, rules and file formats are written; its three commands are being built ([PLAN.md](PLAN.md) §10). Until they are ready, the plugin still carries 0.1.0's commands (`/sam:init`, `/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users`, `/sam:list-screens`, `/sam:status`), which were made for 0.1.0's rules. To use sam on a project today, install 0.1.0 (see [Install](#install)). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
+## How it works
+
+| # | Command | What it does | You approve |
+|---|---|---|---|
+| 1 | `/sam:init` | Sets up the project, reads the SRS, and writes the domain, the requirements, the roles and the list of screens | Once |
+| 2 | `/sam:db` | Designs the database, and checks it against the screen list | Once |
+| 3 | `/sam:build` | Writes one spec per screen, then builds its endpoints, the screen and its tests, one module at a time | Once per module |
+| Any time | `/sam:status` | Shows where you are, and the next command | — |
+
+- **One spec per screen.** Every screen has its own folder in `docs/screens/`, with a `spec.md` that says what the screen must do, its endpoints, its tests and how polished it must be. To change a screen, change its spec and build it again: sam changes only what the change touches.
+- **A second agent checks every step** before you see it.
+- **Ask, don't guess.** Whatever the SRS doesn't say becomes a question for the client, in `docs/requirements/open-questions.md`. A guess is always marked "(assumed)".
+- **Any stack.** You describe yours once (`docs/project.md`); sam follows it.
 
 ## Install
 
@@ -13,50 +27,80 @@ In Claude Code:
 /plugin install sam@sam
 ```
 
+This installs the newest version (now 0.2.0-alpha.1). To install 0.1.0, the last finished version, get its files and add that folder instead:
+
+```
+git clone --branch v0.1.0 https://github.com/TheSamarthMehta/sam sam-0.1.0
+```
+
+```
+/plugin marketplace add ./sam-0.1.0
+/plugin install sam@sam
+```
+
 sam reads PDF files with the free `pdftotext` tool. It comes with Git for Windows. On macOS run `brew install poppler`; on Linux install `poppler-utils`. Word files need Python 3 (no extra packages).
 
 ## Start here
 
 1. Open your project folder in Claude Code.
 2. Run `/sam:init` and answer a few questions.
-3. At the end of each step, sam tells you the next command. Lost? Run `/sam:status`.
+3. Check what it wrote, approve it, and run the command it names next. Lost? Run `/sam:status`.
 
-No SRS yet? That's fine: sam asks you about the project instead. When you get one, put it anywhere in the project folder and run `/sam:learn-domain` again.
+No SRS yet? That's fine: sam asks you about the project instead.
 
-## Commands
+## Building screens
 
-sam has 10 steps (0–9). Every step that writes documents or code checks its own work with a separate reviewer agent before you approve it.
+| You type | sam does |
+|---|---|
+| `/sam:build` | The next module that isn't done |
+| `/sam:build APT` | That module |
+| `/sam:build SCR-APT-01` | That screen. Already built, and its spec changed since? It changes only what the change touches |
+| `/sam:build SCR-APT-01 showcase` | Sets the screen's design level first, then builds it |
 
-| Step | Command | What it does |
+Each screen has a **design level**. `/sam:init` suggests one, and you can change it.
+
+| Level | For | What you get |
 |---|---|---|
-| 0 | `/sam:init` | Set up a project: stack, people, `docs/project.md` and `docs/standards/` |
-| 1 | `/sam:learn-domain` | How the business works: overview, glossary, main things, business and legal rules |
-| 2 | `/sam:read-srs` | Read the SRS → modules, features, measurable targets, questions for the client, coverage check |
-| 3 | `/sam:map-users` | Roles, who sees which records, permissions table, user count, and the stages each thing moves through, with a flow diagram |
-| 4 | `/sam:list-screens` | One md file per screen (who can open it, what it shows, the main fields and buttons), the things that aren't screens, and each role's menu |
-| 5 | `/sam:design-db` | One md file per table + script, checked by a reviewer agent *(planned)* |
-| 6 | `/sam:define-apis` | One md file per API module *(planned)* |
-| 7 | `/sam:build-mockup` | Build each screen in Mock Mode *(planned)* |
-| 7 | `/sam:review-screen` | Record feedback and approval, screen by screen *(planned)* |
-| 8 | `/sam:build-screen` | Real database + API, mock → real, tests and a code review, screen by screen *(planned)* |
-| 9 | `/sam:deploy` | Checklist → deploy → roll back if broken *(planned)* |
-| Any time | `/sam:status` | Progress of every step, open questions, and what to do next |
-| Any time | `/sam:change-request` | A change request with impact analysis *(planned)* |
+| `basic` | Master lists, settings, simple forms | The UI kit as it comes, with the normal, empty and error states, on desktop and mobile. Fastest |
+| `standard` (default) | Most screens | Also the loading and validation states, each role's view, and your project's spacing and type |
+| `showcase` | Login, each role's home, the main flow | Also a layout sketch in the spec, polished details, and desktop and mobile screenshots checked against the design. Slowest |
 
-## Models and effort
+Tests are fast by default: API and permission tests for every endpoint, and browser tests only for login, money and the screens whose spec asks for one. They always run on a separate test database.
 
-Each command runs on the model and effort its work needs, and tells you which when it starts. Most steps use Sonnet with high effort. The database design and the checks where a mistake is expensive use Opus, and `/sam:status` uses Haiku. Claude Code switches when you type the command. When one part is harder than usual (tax calculations, a legal duty, a design trade-off), sam moves just that part up to Opus by itself, at most twice per run without asking, and tells you. A good default model for sam work is Sonnet with high effort (type `/model`). The full list is in section 3 of [PLAN.md](PLAN.md).
+## What sam writes
+
+```
+docs/
+  project.md                  ← your stack, folders, people and progress
+  standards/                  ← naming, API, database and code rules, design system: yours to change
+  domain/                     ← overview, glossary, entities, business and legal rules
+  requirements/               ← modules and features, targets, open questions, SRS coverage
+  roles.md, workflows/        ← who may do what, and the stages things move through
+  database/                   ← one file per table, and the script
+  screens/
+    _index.md                 ← the screen list, with each screen's status
+    SCR-APT-01-book-appointment/
+      spec.md                 ← the screen's spec
+      desktop/, mobile/       ← its screenshots
+  api/shared.md               ← endpoints that several screens use
+```
+
+## Models
+
+Each command runs on the model its work needs, and tells you which when it starts: Opus for the database and for the checks where a mistake is expensive, Sonnet for most work, Haiku for `/sam:status`. When one part is harder than usual (tax, a legal duty, a design trade-off), sam moves just that part up to Opus, at most twice per run without asking, and tells you. Details: [PLAN.md](PLAN.md) §3.
 
 ## Customizing for your project
 
-Don't edit the skills. Your changes would be replaced on the next update. Instead, change your **project's** files:
+Don't edit the skills: an update would replace your changes. Change your **project's** files instead:
 
-- `docs/project.md`: your stack, folders, people, hosting
-- `docs/standards/*.md`: naming rules, API rules, DB rules, design system, code rules (where common code lives)
+- `docs/project.md`: your stack, folders and people
+- `docs/standards/*.md`: naming rules, API rules, database rules, design system (and what each design level gets), code rules (where common code lives, and the tests)
 
-Need something the settings can't do? Open an issue or a pull request on this repo.
+Some rules are locked, because sam depends on them: the database review, approving a spec before its code is written, the spec coming first, a second agent checking every step, and the file formats. Need something the settings can't do? Open an issue or a pull request.
 
-## For sam's developers
+## Contributing
+
+Bugs, ideas and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md). The full design: [PLAN.md](PLAN.md). The rules every step follows: [shared/rules.md](shared/rules.md) and [shared/conventions.md](shared/conventions.md).
 
 The scripts in `scripts/` have tests. Run them from the sam folder:
 
