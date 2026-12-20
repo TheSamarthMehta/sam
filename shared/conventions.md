@@ -162,7 +162,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 
 - The numbers never change: a spec without a layout goes from section 10 to section 12. A section with nothing in it yet says so in one line.
 - **An endpoint**, in a spec or in `docs/api/shared.md`, is a `### METHOD /path — Name` block (`## …` in `shared.md`): a table of Who can call · Feature (`Used by screens` in `shared.md`) · Tables used, and any other rows it needs; then `Request:` and `Success (<code>):`, each with a JSON example; then a table `| Error | When | Message |`; then the lines `- Rules checked:` and `- After success:`.
-- **Things that aren't screens** (messages, automatic jobs, documents such as receipts) get a short spec of their own, with only the sections that apply, and are built with their module.
+- **Things that aren't screens** (messages, automatic jobs, documents such as receipts) get a short spec of their own in `docs/screens/not-screens/<MODULE>-<name>.md`, with only the sections that apply, and are built with their module.
 - A filled-in example of each format: sam's `PLAN.md` §7 (the spec §7.2, a table §7.3, shared endpoints §7.4).
 
 ## 9. Reading documents
