@@ -27,7 +27,7 @@ This skill is **read-only. Never create, change or delete any file.**
    - A file listed in the Standards section of `docs/project.md` is missing.
    - 🔴 High questions are still ⏳ Pending while step 4 or later has started.
    - Questions are ✅ Answered, but their Answer has no "→ applied" note: "N answers aren't in the documents yet. Run the command of the step in 'Raised in' and choose **Add answers**."
-   - A file in `docs/requirements/srs/` has no text copy next to it (no `<name>.extracted.md` and no `<name>.extracted/` folder) while step 1 or 2 is ✅ Done. Ignore `*.extracted.md` files, `*.old-*` files, the `samples/` folder (the business's papers) and the `.extracted/` and `.media/` folders: "A new SRS was added. Run `/sam:learn-domain`, then `/sam:read-srs`, to include it."
+   - A file in `docs/requirements/srs/` has no text copy next to it (no `<name>.extracted.md` and no `<name>.extracted/` folder) while step 1 or 2 is ✅ Done. Ignore `*.extracted.md` files, `*.old-*` files, the `samples/` folder (the business's papers) and the `.extracted/` and `.media/` folders: "A new SRS was added. Steps 1 and 2 must read it again: with sam 0.1.0 for now, or with 0.2's `/sam:init` once it is written."
 6. Work out the next action: the first step that isn't ✅ Done. Give its command, and say:
    - ⏳ Waiting: "start it".
    - 🔄 Working, with its work finished but not approved (step 0: no `<...>` blanks are left in `docs/project.md`, and the standards files it lists exist; step 1: every row of "How this file was made" is ✅; step 2: "Read so far: All", the "Step 1 check" has rows, and the "Review" line is ✅; step 3: "Done so far: All" and the "Review" line is ✅ in `docs/roles.md`; step 4: the same in `docs/screens/_index.md`): "review and approve". Its line in the report says "waiting for your approval".
@@ -58,7 +58,7 @@ Keep it short. Show all 10 steps (0–9). Change requests are not a step: they a
 ⚠️ Needs attention
   - …
 
-👉 Next: /sam:read-srs — continue the requirements step
+👉 Next: /sam:build — build the next module
 
 ⚙️ Status is set to Haiku with low effort: it only reads files.
 ```

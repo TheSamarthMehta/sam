@@ -161,5 +161,4 @@ Then:
 3. On **Change something**: apply the change to `docs/project.md` and to the standards files this run created (rewrite them without asking). Then show the summary and ask again.
 4. On **Approve**: update `docs/project.md` as rules §6 says.
 5. Only after **Approve**, tell the user the next command, in one message (on **Not yet**, rules §6, step 5):
-   - You found an SRS (section 2): "Next: `/sam:learn-domain`. I found `<path>`; I'll read it and learn how the business works."
-   - You didn't: "Next: `/sam:learn-domain`. I didn't find an SRS (requirements document), so I'll ask you about the business. If you have one, put it anywhere in this project folder first, or type its path after the command."
+   "Next: steps 1 to 4 (domain, requirements, users, screens) come with 0.2's own `/sam:init`, which isn't written yet ([PLAN.md](PLAN.md) §10). To run them today, use sam 0.1.0 (README, Install)." If you found an SRS (section 2), add: "I found `<path>`."
