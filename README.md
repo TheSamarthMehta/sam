@@ -27,7 +27,7 @@ In Claude Code:
 /plugin install sam@sam
 ```
 
-This installs the newest version (now 0.2.0-alpha.2). To install 0.1.0, the last finished version, get its files and add that folder instead:
+This installs the newest version (now 0.2.0-alpha.3). Every earlier version stays on GitHub as a tag that never changes: `v0.1.0`, `v0.2.0-alpha.1`, `v0.2.0-alpha.2`, `v0.2.0-alpha.3` (the list: [tags](https://github.com/TheSamarthMehta/sam/tags)). To install one of them, for example 0.1.0, the last finished version, which still has the step commands 1–4, get its files and add that folder instead:
 
 ```
 git clone --branch v0.1.0 https://github.com/TheSamarthMehta/sam sam-0.1.0
