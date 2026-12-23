@@ -52,13 +52,14 @@ Skip this when no screen needs a mockup built or changed. **Mock Mode** is a dev
 4. **A short delay** before each answer, so that the loading state can be seen.
 5. **Screenshots:** the project's screenshot script if it has one; otherwise Playwright, from the test tools.
 
-The project **has** Mock Mode when the "Sample data" row of `docs/standards/code-rules.md` names a folder (in StudentSync: `src/mocks/`, run with `npm run dev:mock`). Add each screen's answers and states there.
+The project **has** Mock Mode when the "Sample data" row of `docs/standards/code-rules.md` names a folder (in StudentSync: `src/mocks/`, run with `npm run dev:mock`), and the API client has the switch. Add each screen's answers and states there.
 
-No such row, or it still says "(only for `/sam:mockup-screen`: decided on the first mockup)": set Mock Mode up now.
+Otherwise (no row, the row still says "(only for `/sam:mockup-screen`: decided on the first mockup)", or there is no switch yet), set Mock Mode up now:
 
 - If `code-rules.md` still says "(decide in the first `/sam:build`)" for the frontend's common code, do that first, as build §3 says, but **only its frontend half**: UI components, layout, the API client, constants, routes (and the helpers and types they need). The backend half waits for the first connection.
 - Propose the Mock Mode folder and the switch (reuse what the frontend already has), and ask once (AskUserQuestion, header `Mock Mode`): **Set it up** / **I'll set it up myself**.
-- Write the answer into the "Sample data" row of `code-rules.md` (add the row if it is missing), confirmed with the user. On **I'll set it up myself**, list what it must have (the 5 points above), say to run the command again when it is there, and stop.
+- On **Set it up**: build the 5 points above in the agreed folder. Then, last, write the folder into the "Sample data" row of `code-rules.md` (add the row if it is missing), confirmed with the user.
+- On **I'll set it up myself**: write the folder into that row, list the 5 points, say to run the command again when it is there, and stop.
 
 ## 2. Each mockup
 
