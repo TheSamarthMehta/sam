@@ -11,10 +11,11 @@ Code that more than one screen or endpoint uses is **common code**. It is writte
 |---|---|---|
 | UI components | Buttons, inputs, tables, dialogs, status badges, the page header, the empty, loading and error states | (decide in the first `/sam:build`) |
 | Layout | The menu, the top bar, the page frame | (decide in the first `/sam:build`) |
-| API calls | One API client: the base address, the login token, error handling | (decide in the first `/sam:build`) |
+| API calls | One API client: the base address, the login token, error handling, and the Mock Mode switch, in a project with mockups | (decide in the first `/sam:build`) |
 | Helpers | Formatting dates, money and phone numbers (the locale in `docs/project.md`), validation | (decide in the first `/sam:build`) |
 | Constants | Statuses, roles, routes, messages, limits, setting names | (decide in the first `/sam:build`) |
 | Types | The shapes of the API's data | (decide in the first `/sam:build`) |
+| Sample data | Mock Mode's dummy answers, shaped like the API's, and its states panel; never in the normal build | (only for `/sam:mockup-screen`: decided on the first mockup) |
 | Backend common code | The base for every table (the standard columns in `db-rules.md`), the response format (`api-rules.md`), error handling, permission checks, logging | (decide in the first `/sam:build`) |
 
 **Confirmed with the user:** (asked in the first `/sam:build`, before the first screen is built)

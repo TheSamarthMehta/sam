@@ -127,5 +127,18 @@ class BuildRespectsMockupsTest(unittest.TestCase):
         self.assertIn("normal build", reviewer)
 
 
+class DefaultsTest(unittest.TestCase):
+    def test_code_rules_have_a_sample_data_row(self):
+        self.assertIn("| Sample data |", read("skills/init/defaults/code-rules.md"))
+
+    def test_design_levels_mention_mockups(self):
+        self.assertIn("`/sam:mockup-screen`", read("skills/init/defaults/design-system.md"))
+
+    def test_old_mockups_are_approved_by_looking(self):
+        text = read("shared/upgrading-from-0.1.md")
+        self.assertIn("🎨 Mockup ready", text)
+        self.assertIn("`/sam:mockup-screen`", text)
+
+
 if __name__ == "__main__":
     unittest.main()

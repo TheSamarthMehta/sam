@@ -41,6 +41,8 @@ Every screen has a design level, in the screen list and in its spec's Basic Info
 | `standard` (the default) | Most screens | Everything in basic, plus the loading and validation states, each role's view, the spacing and type below, and clear messages |
 | `showcase` | Screens that sell the app or get the most use: login, each role's home, the main flow (booking, paying) | Everything in standard, plus a layout sketch in the spec, approved with the specs; polished details (a clear visual order, icons, pictures for empty states, small transitions); and screenshots on desktop and mobile, checked against the spec and this file and fixed, up to 2 rounds |
 
+A mockup (`/sam:mockup-screen`) shows the states of its screen's design level, and gets screenshots on desktop and mobile at every level.
+
 Changing the level of a built screen reworks only its look: its data, endpoints and tests stay.
 
 ## Spacing and type
