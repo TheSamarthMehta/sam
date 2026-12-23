@@ -23,8 +23,8 @@ In `docs/project.md`:
   - Requirements Covered lists the features, rules and NFRs that the file's own tables name, with Tested by `—` and Status ⏳.
   - The endpoints come from the 0.1 API files (section 3).
   - Tests, Build Record and Bugs start empty.
-- **Status:** every screen becomes 📝 Spec written (a ⏸️ Later mark stays). Its spec is approved with its module, on the first `/sam:build`.
-- **Screens built as mockups** in 0.1 are kept, not built again. A mockup whose spec is approved is connected to the real endpoints, by `/sam:build` at its module or by `/sam:mockup-screen`. A mockup whose spec isn't approved is treated as 🎨 Mockup ready: the user approves it by looking at it, with `/sam:mockup-screen`, which then connects it. Their design notes go to the Layout section; the mockup's notes, review and approval go to the Build Record.
+- **Status:** every screen becomes 📝 Spec written (a ⏸️ Later mark stays). Its spec is approved with its module, on the first `/sam:build`. A screen with a sam 0.1 mockup in its Build Record is the exception: it waits for `/sam:mockup-screen` (the next bullet).
+- **Screens built as mockups** in 0.1 are kept, not built again. A mockup whose spec is approved (by an earlier 0.2 `/sam:build`) is connected to the real endpoints, by `/sam:build` at its module or by `/sam:mockup-screen`. A mockup whose spec isn't approved is treated as 🎨 Mockup ready: the user approves it by looking at it, with `/sam:mockup-screen`, which then connects it. Their design notes go to the Layout section; the mockup's notes, review and approval go to the Build Record.
 - `docs/screens/_index.md` gets the Design level column and the 0.2 status legend.
 - Each spec gets a Change History row with the Reason `Move to sam 0.2`.
 
