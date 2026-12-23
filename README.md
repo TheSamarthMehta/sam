@@ -119,3 +119,7 @@ The scripts in `scripts/` have tests. Run them from the sam folder:
 ```
 python -m unittest discover -s scripts/tests
 ```
+
+## License
+
+MIT: see [LICENSE](LICENSE). You may use, change and share sam, as long as the license text stays with it.

@@ -155,5 +155,11 @@ class PlanAndReadmeTest(unittest.TestCase):
             self.assertIn(words, plan)
 
 
+class LicenseTest(unittest.TestCase):
+    def test_sam_has_the_mit_license(self):
+        self.assertTrue(read("LICENSE").startswith("MIT License\n"))
+        self.assertIn('"license": "MIT"', read(".claude-plugin/plugin.json"))
+
+
 if __name__ == "__main__":
     unittest.main()

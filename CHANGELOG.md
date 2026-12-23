@@ -12,6 +12,7 @@ Mockups come back, for the screens you pick: `/sam:mockup-screen`. Like `/sam:bu
 - The screen status `🎨 Mockup ready`, between `📝 Spec written` and `✅ Spec approved`: the mockup is built and waits for your approval. Only screens with a mockup use it. The spec's Build Record gets an optional `### Mockup` part: how to open it, its states and screenshots, the review, the rounds of feedback, the approval and the real check.
 - Mock Mode, the rules every stack's version follows: one switch in the one API client, dummy answers shaped like the spec's endpoint examples, a panel to pick each state, error and role, a short delay, and nothing of it in the normal build. A project without Mock Mode is offered it on its first mockup, with one question; the frontend's common code comes first if it isn't decided yet.
 - The real check: before a connected screen is 🎉 Done, sam opens it as each role that can open it, with the real API on the test database and Mock Mode off.
+- An MIT license (`LICENSE`): you may use, change and share sam, as long as the license text stays with it.
 
 ### Changed
 - The locked rule of step 3 now lets a mockup come first: "A screen's spec is approved before its server code is written; a mockup with dummy data may come first, and is approved together with its spec."
