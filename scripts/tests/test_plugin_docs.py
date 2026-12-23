@@ -66,5 +66,50 @@ class MockupReviewerTest(unittest.TestCase):
         self.assertIn("normal build", text)
 
 
+class MockupScreenSkillTest(unittest.TestCase):
+    SKILL = "skills/mockup-screen/SKILL.md"
+
+    def test_its_frontmatter(self):
+        meta = frontmatter(self.SKILL)
+        self.assertEqual((meta["name"], meta["model"], meta["effort"], meta["disable-model-invocation"]),
+                         ("mockup-screen", "sonnet", "high", "true"))
+        self.assertIn("argument-hint", meta)
+
+    def test_its_fixed_words(self):
+        text = read(self.SKILL)
+        for words in (
+                "⚙️ Mockups run on Sonnet with high effort: a screen from a clear spec. "
+                "Connecting a screen to the API ends with the build reviewer on Opus.",
+                "Mockups need a frontend that gets its data from the API. This project's pages are made "
+                "on the server, so build its screens with `/sam:build`.",
+                "header `Mock Mode`", "**Set it up**", "**I'll set it up myself**",
+                "header `Endpoint`", "**Change it, and update those screens**",
+                "**Keep it, and change the mockup instead**",
+                "**Approve**", "**Change something**", "**Not yet**",
+                "sam:mockup-reviewer", "sam:build-reviewer", "run_in_background: false"):
+            self.assertIn(words, text)
+
+    def test_it_knows_every_screen_status(self):
+        text = read(self.SKILL)
+        for status in ("📋 Listed", "📝 Spec written", "🎨 Mockup ready", "✅ Spec approved",
+                       "🔨 Building", "🎉 Done", "✏️ Spec changed", "⏸️ Later"):
+            self.assertIn(status, text)
+
+    def test_a_run_cut_off_after_approval_connects_next_time(self):
+        self.assertIn("with an approved mockup, not connected yet", read(self.SKILL))
+
+    def test_its_sections(self):
+        text = read(self.SKILL)
+        for heading in ("## Before you start", "## 1. Mock Mode", "## 2. Each mockup",
+                        "## 3. The check by a second agent", "## 4. Approval",
+                        "## 5. Connecting it to the API", "## Running again"):
+            self.assertIn("\n" + heading + "\n", text)
+
+    def test_contributing_knows_its_scope(self):
+        contributing = read("CONTRIBUTING.md")
+        for scope in ("`rules`", "`mockup`"):
+            self.assertIn(scope, contributing)
+
+
 if __name__ == "__main__":
     unittest.main()
