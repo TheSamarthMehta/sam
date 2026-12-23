@@ -14,6 +14,7 @@ sam is a set of Claude Code skills that takes **any** software project from its 
 | 1 | `/sam:init` | Sets up the project, reads the SRS, and writes the domain, requirements, roles and the list of screens | Once |
 | 2 | `/sam:db` | Designs the database | Once |
 | 3 | `/sam:build` | Writes one spec per screen, then builds its endpoints, the screen and its tests, one module at a time | Once per module |
+| Any time in step 3 | `/sam:mockup-screen` | For the screens you pick: a mockup with dummy data first, approved by looking, then connected | Once per screen |
 | Any time | `/sam:status` | Shows where you are, and the next command | — |
 
 A developer installs sam from GitHub, opens their project and types the next command. sam finds out what it can by itself and asks only what it can't.
@@ -37,7 +38,7 @@ Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step r
 - **One spec per screen**, the single place that says what the screen must do, how, how it is tested and how good it must look. Changing a screen means changing its spec; build makes the code follow.
 - Fast tests.
 
-**Not now:** mockups in Mock Mode and screen review rounds, a separate API step, deployment, the change-request tool. Their 0.1 design is in git history (commit `31fc7e2`); section 10 says when they might come back.
+**Not now:** a separate API step, deployment, the change-request tool. Their 0.1 design is in git history (commit `31fc7e2`); section 10 says when they might come back.
 
 **Must never happen:** a step that stops to ask again and again · specs and code drifting apart · a rebuild that wipes fixes · browser tests on every screen · showcase effort spent on every screen · summaries too long to read.
 
@@ -77,6 +78,7 @@ Each command runs on the model and effort its work needs, set in its frontmatter
 | `/sam:init` | Sonnet · high | **Opus** · high, once | Everything else builds on the requirements |
 | `/sam:db` | **Opus** · high | **Opus** · high | The costliest thing to get wrong |
 | `/sam:build` | Sonnet · high | **Opus** · high, once per module | Code from a clear spec; the check covers security, permissions and rules |
+| `/sam:mockup-screen` | Sonnet · high | `mockup-reviewer`: Sonnet · high. Connecting: `build-reviewer`, **Opus** · high, once per run | A screen from a clear spec; connecting is checked like build |
 | `/sam:status` | Haiku · low | — | Only reads |
 
 What 0.1's tests taught, which still holds (tested 11-Dec-2026):
@@ -173,6 +175,17 @@ Every screen has a design level, shown in the screen list and in its spec's Basi
 - Every level uses the same UI kit and design system, so the app still looks like one app. A level changes the polish, never what the screen does.
 - Changing the level of a built screen reworks only its look: its data, endpoints and tests stay.
 
+#### Mockups first, for the screens you pick
+
+For a screen the client must see first (a dashboard, the main flow), `/sam:mockup-screen SCR-APT-01` (one or more screen IDs) shows the real screen before any server work. The design: `docs/superpowers/specs/2026-12-23-mockup-screen-design.md`. The steps: `skills/mockup-screen/SKILL.md`.
+
+1. **Mockup.** sam writes the spec if there is none, then builds the real screen at its design level, on dummy data, with screenshots on desktop and mobile. Nothing is built on the server. The screen becomes 🎨 Mockup ready.
+2. **Mock Mode** gives the dummy data: a switch in the one API client, never in the normal build. A project without it is offered it once, on its first mockup.
+3. **Check and approval.** The `mockup-reviewer` compares the mockup with its spec. You approve once per screen; approving the mockup approves its spec too (✅ Spec approved). A change goes into the spec first, then the mockup, and sam asks again.
+4. **Connecting**, in the same run: the database change, the endpoints and the tests, as build does; the real check (sam opens the screen as each role, with the real API on the test database); and a review by the `build-reviewer`. Then 🎉 Done. A screen outside the login and roles module waits, approved, until that module is 🎉 Done.
+
+`/sam:build` leaves a 🎨 screen alone and names it in its summary, and connects an approved mockup that isn't connected yet. A project whose pages are made on the server can't have mockups.
+
 ### 4.4 Tool: Progress — `/sam:status`
 
 Any time: each step's status, each module's screens (done of total), the open questions and whom they wait for, open bugs, and the next command. It only reads: it never changes a file.
@@ -184,7 +197,7 @@ StudentSync was set up with 0.1 and was moved to 0.2 on 20-Dec-2026. Every 0.2 c
 - **Progress:** 0.1's steps 0–4 done → step 1 done; step 5 done → step 2 done. The progress table in `project.md` gets the 3 new rows.
 - **Specs:** the screen files from 0.1's step 4 become specs, and the 0.1 API files (`docs/api/<module>.md`) become the endpoints in each screen's spec, or in `docs/api/shared.md` when two or more screens use them. Each module's specs are then approved on its first `/sam:build`.
 - **Files:** each 0.1 screen file and its screenshots folder move into one folder per screen. The file becomes `spec.md`, `desktop-normal.png` becomes `desktop/normal.png`, and the same for `mobile-…`.
-- **Screens already built as mockups** are kept and finished (switched from mock data to the real endpoints), not built again.
+- **Screens already built as mockups** are kept, not built again. You approve each one by looking at it, with `/sam:mockup-screen`, which then connects it to the real endpoints. One whose spec an earlier `/sam:build` approved is just connected.
 - Nothing is deleted until the module's specs are approved.
 
 ---
@@ -241,7 +254,8 @@ All statuses and ID formats are defined in `shared/conventions.md`. The main one
 - **Screen status:**
 
   ```
-  📋 Listed → 📝 Spec written → ✅ Spec approved → 🔨 Building → 🎉 Done
+  📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done
+  🎨 Mockup ready: only for a screen made with /sam:mockup-screen, whose mockup waits for your approval. Other screens go from 📝 to ✅
   ✏️ Spec changed: built, then its spec was edited; the next build updates it
   ```
 
@@ -534,7 +548,7 @@ Success (200):
 
 **Locked rules (settings can't turn these off):**
 - The database review by a second agent, before the database is approved (step 2)
-- A screen's spec is approved before its code is written (step 3)
+- A screen's spec is approved before its server code is written; a mockup with dummy data may come first, and is approved together with its spec (step 3)
 - The spec comes first: code never does something its spec doesn't say
 - The maker is never the checker
 - The md file formats and IDs
@@ -577,11 +591,13 @@ sam/
     build/
       SKILL.md
       templates/              ← screen (the spec), shared-endpoints
+    mockup-screen/SKILL.md    ← step 3, for the screens you pick: mockup, approval, connecting
     status/SKILL.md
   agents/
     init-reviewer.md          ← step 1: everything init wrote, against the SRS
     db-reviewer.md            ← step 2: the 6 database checks
     build-reviewer.md         ← step 3: each module's code, against its specs
+    mockup-reviewer.md        ← step 3: each run's mockups, against their specs
     expert.md                 ← any step: works out one hard part on a stronger model
   PLAN.md                     ← this file
   README.md                   ← for GitHub visitors: install, then type the next command
@@ -602,7 +618,7 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 - [ ] **Phase 2, `/sam:db`** with the db reviewer. Test
 - [ ] **Phase 3, `/sam:build`** (written in alpha.2; still to run as the installed command, with its reviewer) with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
 - [ ] **Phase 4, release 0.2.0:** `/sam:status` for 3 steps, the old commands removed, the README's status line updated
-- **Later, only if needed:** deployment; mockups, for clients who must see screens before any code; a change-request tool (editing a spec and rebuilding covers most changes)
+- **Later, only if needed:** deployment; a change-request tool (editing a spec and rebuilding covers most changes)
 
 ---
 

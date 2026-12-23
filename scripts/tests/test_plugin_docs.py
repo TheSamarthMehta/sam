@@ -140,5 +140,20 @@ class DefaultsTest(unittest.TestCase):
         self.assertIn("`/sam:mockup-screen`", text)
 
 
+class PlanAndReadmeTest(unittest.TestCase):
+    def test_the_locked_rule_agrees(self):
+        for rel in ("PLAN.md", "README.md"):
+            text = read(rel)
+            self.assertIn("before its server code is written", text, rel)
+            self.assertNotIn("before its code is written", text, rel)
+
+    def test_the_new_command_is_described(self):
+        for rel in ("PLAN.md", "README.md", "CHANGELOG.md"):
+            self.assertIn("/sam:mockup-screen", read(rel), rel)
+        plan = read("PLAN.md")
+        for words in ("mockup-screen/", "mockup-reviewer.md", "🎨 Mockup ready", "#### Mockups first"):
+            self.assertIn(words, plan)
+
+
 if __name__ == "__main__":
     unittest.main()

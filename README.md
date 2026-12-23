@@ -11,6 +11,7 @@ Claude Code skills that take **any** software project from its SRS to working, t
 | 1 | `/sam:init` | Sets up the project, reads the SRS, and writes the domain, the requirements, the roles and the list of screens | Once |
 | 2 | `/sam:db` | Designs the database, and checks it against the screen list | Once |
 | 3 | `/sam:build` | Writes one spec per screen, then builds its endpoints, the screen and its tests, one module at a time | Once per module |
+| Any time in step 3 | `/sam:mockup-screen` | For the screens you pick: a mockup with dummy data first, approved by looking, then connected to the real API ([Mockups first](#mockups-first)) | Once per screen |
 | Any time | `/sam:status` | Shows where you are, and the next command | — |
 
 - **One spec per screen.** Every screen has its own folder in `docs/screens/`, with a `spec.md` that says what the screen must do, its endpoints, its tests and how polished it must be. To change a screen, change its spec and build it again: sam changes only what the change touches.
@@ -67,6 +68,17 @@ Each screen has a **design level**. `/sam:init` suggests one, and you can change
 
 Tests are fast by default: API and permission tests for every endpoint, and browser tests only for login, money and the screens whose spec asks for one. They always run on a separate test database.
 
+### Mockups first
+
+For a screen the client must see first, such as a dashboard or the main flow, type `/sam:mockup-screen SCR-APT-01` (one or more screen IDs):
+
+1. sam writes the screen's spec if it has none, then builds the real screen on dummy data, in **Mock Mode** (a development mode where dummy answers replace the server). Nothing is built on the server yet. A second agent checks the mockup against its spec.
+2. You open it and look. The spec's Mockup part says how to open it, for example `npm run dev:mock`, then the address. A small panel lets you pick each state, error and role.
+3. You answer **Approve**, **Change something** or **Not yet**, once per screen. Approving the mockup approves its spec too. A change goes into the spec first, then the mockup, and sam asks again.
+4. In the same run, sam connects the screen to the real API (its database changes, endpoints and tests), opens it as each role with the real API on the test database, and has the code checked. Then it is 🎉 Done. A screen outside the login module waits, approved, until login is done: then `/sam:build` or a later `/sam:mockup-screen` connects it.
+
+If your project has no Mock Mode yet, sam offers to set it up the first time. `/sam:build` leaves a mockup that waits for your look alone, and names it in its summary. Mockups need a frontend that gets its data from the API: if your pages are made on the server, build them with `/sam:build`.
+
 ## What sam writes
 
 ```
@@ -87,7 +99,7 @@ docs/
 
 ## Models
 
-Each command runs on the model its work needs, and tells you which when it starts: Opus for the database and for the checks where a mistake is expensive, Sonnet for most work, Haiku for `/sam:status`. When one part is harder than usual (tax, a legal duty, a design trade-off), sam moves just that part up to Opus, at most twice per run without asking, and tells you. Details: [PLAN.md](PLAN.md) §3.
+Each command runs on the model its work needs, and tells you which when it starts: Opus for the database and for the checks where a mistake is expensive, Sonnet for most work (mockups and their check too), Haiku for `/sam:status`. When one part is harder than usual (tax, a legal duty, a design trade-off), sam moves just that part up to Opus, at most twice per run without asking, and tells you. Details: [PLAN.md](PLAN.md) §3.
 
 ## Customizing for your project
 
@@ -96,7 +108,7 @@ Don't edit the skills: an update would replace your changes. Change your **proje
 - `docs/project.md`: your stack, folders and people
 - `docs/standards/*.md`: naming rules, API rules, database rules, design system (and what each design level gets), code rules (where common code lives, and the tests)
 
-Some rules are locked, because sam depends on them: the database review, approving a spec before its code is written, the spec coming first, a second agent checking every step, and the file formats. Need something the settings can't do? Open an issue or a pull request.
+Some rules are locked, because sam depends on them: the database review, approving a spec before its server code is written (a mockup may come first), the spec coming first, a second agent checking every step, and the file formats. Need something the settings can't do? Open an issue or a pull request.
 
 ## Contributing
 
