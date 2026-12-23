@@ -26,7 +26,7 @@ Goal: turn the screen list into working, tested screens, **one module at a time*
    | a level after either (`showcase`) | First set that design level in the spec's Basic Info and the screen list (Change History: the user's name as Reason), then build |
    | answers (`Q-03: (b)`) | Apply them first (`answering-questions.md`) |
 
-   A screen that is ⏸️ Later is skipped, and so is a module whose screens are all ⏸️ Later.
+   A screen that is ⏸️ Later is skipped, and so is a module whose screens are all ⏸️ Later. With no argument, a module whose unfinished screens all wait for a mockup (the first row below) is passed over too, and the summary names those screens with `/sam:mockup-screen <screen ID>`.
 
    Screens with a mockup (`/sam:mockup-screen`):
 
