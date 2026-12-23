@@ -111,5 +111,21 @@ class MockupScreenSkillTest(unittest.TestCase):
             self.assertIn(scope, contributing)
 
 
+class BuildRespectsMockupsTest(unittest.TestCase):
+    def test_build_skips_waiting_mockups_and_connects_approved_ones(self):
+        build = read("skills/build/SKILL.md")
+        for words in ("🎨 Mockup ready", "`/sam:mockup-screen` §5", "`/sam:mockup-screen <screen ID>`"):
+            self.assertIn(words, build)
+        self.assertNotIn("switch its data from mock to the real endpoints", build)
+        for heading in ("## 1. Specs", "## 2. Approval", "## 3. Common code", "## 4. Each screen",
+                        "## 5. End of the module"):
+            self.assertIn(heading, build)
+
+    def test_build_reviewer_checks_the_dummy_data(self):
+        reviewer = read("agents/build-reviewer.md")
+        self.assertIn("Mock Mode", reviewer)
+        self.assertIn("normal build", reviewer)
+
+
 if __name__ == "__main__":
     unittest.main()
