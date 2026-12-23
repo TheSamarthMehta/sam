@@ -483,6 +483,20 @@ class CheckLinksTest(unittest.TestCase):
             ("SCREEN", "SCR-FEE-01: this row and its file (screens/%s:1) differ in Who can open, Status"
              % self.LIST)])
 
+    def test_a_mockup_waiting_for_approval_passes(self):
+        """sam 0.2.0-alpha.4: 🎨 Mockup ready, in the screen list and in the spec."""
+        self.project()
+        self.screens(rows=LIST_ROW.replace("📝 Draft", "🎨 Mockup ready") + RULES_ROW,
+                     files={self.LIST: self.list_screen(status="🎨 Mockup ready"),
+                            self.RULES: self.rules_screen()})
+        self.assertEqual(self.problems(), [])
+
+    def test_a_mockup_status_must_match_its_spec(self):
+        self.project()
+        self.screens(rows=LIST_ROW.replace("📝 Draft", "🎨 Mockup ready") + RULES_ROW)
+        self.assertEqual(self.problems(), [
+            ("SCREEN", "SCR-FEE-01: this row and its file (screens/%s:1) differ in Status" % self.LIST)])
+
     def test_basic_info_rows_and_records(self):
         self.project()
         self.screens(files={self.LIST: self.list_screen().replace("| Records | FeePayment |\n", ""),

@@ -33,6 +33,7 @@ Use these exact numbers, names and commands everywhere.
 
 - Every step checks its own work with a reviewer agent before the approval, so there are no separate checking steps.
 - Step 3 runs **module by module**: login and roles, then master lists, then the main modules, then reports and dashboards. Its row is 🔄 Working from the first `/sam:build`, and ✅ Done when every screen in the screen list is 🎉 Done (⏸️ Later screens don't count).
+- `/sam:mockup-screen` is part of step 3 and has no row of its own: for the screens the user picks, it builds a mockup with dummy data first, and connects it after approval.
 - **Tool:** `/sam:status` shows progress. It isn't a step, has no row in the Step Progress table, runs any time and only reads.
 
 ## 3. Progress and approvals
@@ -97,7 +98,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 
 | Used for | Values |
 |---|---|
-| Screens | 📋 Listed → 📝 Spec written → ✅ Spec approved → 🔨 Building → 🎉 Done. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
+| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
 | Design levels | `basic` · `standard` (the default) · `showcase`. `docs/standards/design-system.md` says what each one gets |
 | Browser test (a spec's Basic Info) | `Yes (<why>)`, for login, money (fees, payments) or the main flow · `No` |
 | Requirements Covered (a spec's section 3) | ⏳ Not met yet · ✅ Met, and its tests pass |
@@ -156,7 +157,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 | 11 | Layout | Showcase screens only: a sketch, approved with the specs |
 | 12 | Tests | `T1`, `T2` …, written when the screen is built |
 | 13 | Open Questions | Links to its questions in `docs/requirements/open-questions.md` |
-| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review |
+| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review. An optional `### Mockup` part, for a screen made with `/sam:mockup-screen`: how to open it, the code folder, the states and their screenshots, the review, the rounds of feedback, the approval and the real check |
 | 15 | Bugs | # · Bug · Found by · Priority · Status |
 | — | Change History | As in section 7 |
 

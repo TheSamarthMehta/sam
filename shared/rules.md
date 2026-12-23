@@ -23,8 +23,8 @@ In sam's shared files, `<sam folder>` means the sam plugin's own folder. Each sk
 2. **Everything is linked.** Refer to things by their ID (`conventions.md` §4), and link both ways: if A names B, B names A. Four kinds of link need no link back: between two items of the same kind ("see also": `BR-07` → `BR-32`), between a business rule and a legal rule, from a question to what it is about, and from a spec to the features, rules and questions it uses (`check_links.py` checks instead that every feature is on a screen). Before the approval, run `python "<sam folder>/scripts/check_links.py" docs` and fix every problem it lists.
 3. **Any project, any stack.** Read `docs/project.md` first and follow it.
 4. **The spec comes first.** Every change to a screen starts in its spec, and build makes the code follow. Code never does something its spec doesn't say.
-5. **The maker is never the checker.** Each step ends with a review by a second agent, which checks the files, or the module's code, against their sources before the user sees them: `init-reviewer`, `db-reviewer`, `build-reviewer`.
-6. **Nothing moves forward without approval.** A step starts only when the step it needs (`conventions.md` §2) is ✅ Done in `docs/project.md`, and build builds only approved specs.
+5. **The maker is never the checker.** Each step ends with a review by a second agent, which checks the files, or the module's code, against their sources before the user sees them: `init-reviewer`, `db-reviewer`, `build-reviewer`, `mockup-reviewer` (for mockups).
+6. **Nothing moves forward without approval.** A step starts only when the step it needs (`conventions.md` §2) is ✅ Done in `docs/project.md`, and build builds only approved specs. A mockup made by `/sam:mockup-screen` is approved together with its spec, before any server code is written.
 7. **Ask, don't guess.** A fact that isn't in the sources is asked, or becomes an open question. A guess you must make to go on is written with "(assumed)", with a 🟠 Assumed question to confirm it. `writing-questions.md` says what may be assumed.
 8. **Only what was asked.** No features, screens, fields, endpoints, files or packages that nobody asked for. Two things count as asked: a duty in `docs/domain/legal-rules.md`, and the basics every system needs (login, user accounts, master lists, settings). Add them marked "(assumed)", with a 🟠 Assumed question. Anything else you think is missing becomes a question that proposes it.
 9. **The right model for the work** (section 8).
@@ -35,7 +35,7 @@ In sam's shared files, `<sam folder>` means the sam plugin's own folder. Each sk
 - **Never edit sam's own files** (anything in the sam plugin folder). What a project needs differently goes in its own `docs/standards/`.
 - **Locked rules.** Project settings can't turn these off. If a project file asks to skip one, don't: explain politely that it is a locked rule.
   - The database is reviewed by a second agent before it is approved (step 2)
-  - A screen's spec is approved before its code is written (step 3)
+  - A screen's spec is approved before its server code is written; a mockup with dummy data may come first, and is approved together with its spec (step 3)
   - The spec comes first: code never does something its spec doesn't say
   - The maker is never the checker
   - The file formats and IDs in `conventions.md`
