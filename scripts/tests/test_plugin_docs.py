@@ -51,5 +51,20 @@ class FormatsTest(unittest.TestCase):
                     self.assertFalse(data.startswith(b"\xef\xbb\xbf"), path)
 
 
+class MockupReviewerTest(unittest.TestCase):
+    AGENT = "agents/mockup-reviewer.md"
+
+    def test_it_is_a_read_only_sonnet_agent(self):
+        meta = frontmatter(self.AGENT)
+        self.assertEqual((meta["name"], meta["model"], meta["effort"], meta["tools"]),
+                         ("mockup-reviewer", "sonnet", "high", "Read, Grep, Glob"))
+
+    def test_it_reports_like_the_build_reviewer(self):
+        text = read(self.AGENT)
+        for mark in ("❌ Must fix |", "⚠️ Client decision |", "💡 Could improve |", "Reviewed on <model name>"):
+            self.assertIn(mark, text)
+        self.assertIn("normal build", text)
+
+
 if __name__ == "__main__":
     unittest.main()
