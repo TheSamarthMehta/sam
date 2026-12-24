@@ -100,7 +100,7 @@ Each skill and each reviewer sets its own model and effort in its frontmatter (s
 
 ## 9. Approval: how every step ends
 
-One approval per step, and in build one per module, for its specs.
+One approval per step. Step 3 has more: build asks once per module, for its specs, and `/sam:mockup-screen` once per screen, for the mockup with its spec.
 
 1. Run the step's self-check and its review by a second agent (the skill says how). Fix what they find.
 2. Show a summary of **at most 8 lines**:
@@ -115,10 +115,11 @@ One approval per step, and in build one per module, for its specs.
    - **Approve**: "The files are correct. Mark them as approved."
    - **Change something**: "Tell me what to change. I'll fix it and ask again."
    - **Not yet**: "I'll read the files first and run the same command again."
-4. **A team.** If the People table in `docs/project.md` names people who also approve each module's specs, ask (header `Team`) whether they have all approved them. If not, stop: the next `/sam:build` asks again.
+4. **A team.** If the People table in `docs/project.md` names people who also approve each module's specs, ask (header `Team`) whether they have all approved them. If not, don't go on with what isn't approved: the next run of the same command asks again.
 5. On **Approve**:
    - Steps 1 and 2: in `docs/project.md`, set the step's row to ✅ Done, with today's date in `Approved on` and the approver's name in `Approved by`, and add the Change History row `| <date> | Step N approved by <name> | Step N |`.
-   - A module's specs: set each spec ✅ Spec approved, and record the approval in the screen list (`conventions.md` §3).
+   - A module's specs: set each spec ✅ Spec approved, and record the approval in the screen list as the skill says (`conventions.md` §3).
+   - A mockup: `/sam:mockup-screen` §4 item 6.
 6. On **Not yet**: leave it 🔄 Working, and say: "Run `<command>` again when you're ready to approve. If answers to the questions come in first, fill them in: I'll apply them then." Don't give the next command: it needs this approval.
 7. Only after **Approve**: tell the user the **next command** in one line. In build, the same run goes on to build the approved specs.
 

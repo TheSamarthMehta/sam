@@ -9,7 +9,7 @@ Each step creates its own files when it runs. No empty folders are created up fr
 | Path | Written by |
 |---|---|
 | `docs/project.md` | Step 1 `/sam:init`; every step updates its row in Step Progress |
-| `docs/standards/` | Step 1, from sam's defaults; the first `/sam:build` fills in where common code goes, in `code-rules.md` |
+| `docs/standards/` | Step 1, from sam's defaults; the first `/sam:build` fills in where common code goes, in `code-rules.md`, and the brand, in `design-system.md` (the first `/sam:mockup-screen` does it for the frontend, if it comes first) |
 | `docs/domain/` | Step 1 |
 | `docs/requirements/srs/` | The SRS, with sam's text copies (`*.extracted.md`, and `*.extracted/` and `*.media/` folders), and the business's papers in `samples/`: the user or step 1 |
 | `docs/requirements/open-questions.md` | Every step adds its questions |
@@ -32,7 +32,7 @@ Use these exact numbers, names and commands everywhere.
 | 3 | Build | `/sam:build` | Step 2, and each module's specs approved before they are built |
 
 - Every step checks its own work with a reviewer agent before the approval, so there are no separate checking steps.
-- Step 3 runs **module by module**: login and roles, then master lists, then the main modules, then reports and dashboards. Its row is 🔄 Working from the first `/sam:build`, and ✅ Done when every screen in the screen list is 🎉 Done (⏸️ Later screens don't count).
+- Step 3 runs **module by module**: login and roles, then master lists, then the main modules, then reports and dashboards. Its row is 🔄 Working from the first `/sam:build` or `/sam:mockup-screen`, and ✅ Done when every screen in the screen list is 🎉 Done (⏸️ Later screens don't count).
 - `/sam:mockup-screen` is part of step 3 and has no row of its own: for the screens the user picks, it builds a mockup with dummy data first, and connects it after approval.
 - **Tool:** `/sam:status` shows progress. It isn't a step, has no row in the Step Progress table, runs any time and only reads.
 
@@ -56,7 +56,7 @@ The table has exactly these columns and rows:
 | 3 | Build | `/sam:build` | ⏳ Waiting | — | — |
 ```
 
-**Module approvals** (step 3) are kept in `docs/screens/_index.md`, in a `## Module Approvals` table with one row per module, added when its specs are approved:
+**Module approvals** (step 3) are kept in `docs/screens/_index.md`, in a `## Module Approvals` table with one row per module, added when every screen of the module has an approved spec (⏸️ Later screens don't count):
 
 ```markdown
 | Module | Specs approved on | Approved by | Done on |
@@ -98,7 +98,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 
 | Used for | Values |
 |---|---|
-| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
+| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved, when an approved spec gets a mockup or an approved mockup changes before it is connected), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
 | Design levels | `basic` · `standard` (the default) · `showcase`. `docs/standards/design-system.md` says what each one gets |
 | Browser test (a spec's Basic Info) | `Yes (<why>)`, for login, money (fees, payments) or the main flow · `No` |
 | Requirements Covered (a spec's section 3) | ⏳ Not met yet · ✅ Met, and its tests pass |
@@ -117,6 +117,14 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Removed items | `❌ Removed: <reason>` in the row's Source column; the other cells struck through (`~~F-APT-03~~`) |
 | Bug priority | 🔴 High · 🟡 Medium · 🟢 Low |
 | Bug status | 🐞 Open · 🔧 Fixed (to test again) · ✅ Closed. Open = not ✅ Closed |
+
+**What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:
+
+- The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).
+- A 🎨 Mockup ready screen with a row in that table was approved just before its run stopped. If nothing changed since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing a row twice: then it counts.
+- While the spec is 📝 Spec written or 🎨 Mockup ready, an approval or review from sam 0.1 doesn't count: the user looks again. Parts headed "(sam 0.1)" aren't the `### Mockup` part: write in a new one from the template, and leave the old ones as history.
+- A spec change the mockup doesn't have yet takes the approval back, until the screen is 🎉 Done. On a screen with a `### Mockup` part, it is a row in the spec's Change History, below its last `Mockup …` row, that changes what the screen shows, does or sends. The mockup needs a round (`/sam:mockup-screen` §4), and the user looks again.
+- An approved mockup is "not connected yet" until its screen is 🎉 Done.
 
 ## 6. Dates
 
@@ -157,7 +165,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 | 11 | Layout | Showcase screens only: a sketch, approved with the specs |
 | 12 | Tests | `T1`, `T2` …, written when the screen is built |
 | 13 | Open Questions | Links to its questions in `docs/requirements/open-questions.md` |
-| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review. An optional `### Mockup` part, for a screen made with `/sam:mockup-screen`: how to open it, the code folder, the states and their screenshots, the review, the rounds of feedback, the approval and the real check |
+| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review. An optional `### Mockup` part, for a screen made with `/sam:mockup-screen`: how to open it, the code folder, the states and their screenshots, the review, the rounds of feedback, the approval, the real check and the normal build check |
 | 15 | Bugs | # · Bug · Found by · Priority · Status |
 | — | Change History | As in section 7 |
 
