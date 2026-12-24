@@ -3,6 +3,7 @@
 Run from the sam folder: python -m unittest discover -s scripts/tests
 """
 import glob
+import json
 import os
 import re
 import unittest
@@ -412,6 +413,16 @@ class PlanAndReadmeTest(unittest.TestCase):
             self.assertIn(words, plan)
         for words in ("mockups in Mock Mode and screen review rounds", "mockups, for clients who must see screens"):
             self.assertNotIn(words, plan)
+
+
+class VersionTest(unittest.TestCase):
+    def test_the_version_agrees_everywhere(self):
+        version = json.loads(read(".claude-plugin/plugin.json"))["version"]
+        self.assertIn("Version %s:" % version, read("PLAN.md")[:600])
+        readme = read("README.md")
+        for words in ("**Status: %s," % version, "(now %s)" % version, "`v%s`" % version):
+            self.assertIn(words, readme)
+        self.assertRegex(read("CHANGELOG.md"), r"\n## \[%s\] — \d{4}-\d{2}-\d{2}\n" % re.escape(version))
 
 
 class LicenseTest(unittest.TestCase):
