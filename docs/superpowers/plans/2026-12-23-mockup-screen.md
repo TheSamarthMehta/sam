@@ -309,7 +309,7 @@ Expected: `✔ Validation passed`.
 Make 3 folders in the session scratchpad, and in each run, from Git Bash:
 
 ```bash
-MSYS_NO_PATHCONV=1 claude -p --plugin-dir "D:/Samarth Mehta/Darshan University/Semester-8/sam" --model sonnet "/sam:mockup-screen SCR-ABC-01"
+MSYS_NO_PATHCONV=1 claude -p --plugin-dir "<sam folder>" --model sonnet "/sam:mockup-screen SCR-ABC-01"
 ```
 
 1. An empty folder. Expected: the output contains "sam isn't set up here yet. Run `/sam:init` first."
@@ -525,13 +525,13 @@ The user approves the mockups, so the user runs the commands, in a terminal (the
 - [ ] **Step 1: Get ready**
   - `git status` in `StudentSync.UI` and `StudentSync.API`: nothing uncommitted. Ask the user whether to make a branch for the try in each.
   - Tell the user what it will use: for each screen, one Sonnet run (mockup, approval, connecting), one Sonnet review and one Opus review. The user picks two screens: one sam 0.1 mockup (SCR-PRV-02, SCR-TSK-01 or SCR-DSH-01; SCR-PRV-02 is the smallest) and one small `📝 Spec written` screen.
-- [ ] **Step 2: The 0.1 mockup (the 🎨 path).** In a terminal in the StudentSync folder: `claude --plugin-dir "D:/Samarth Mehta/Darshan University/Semester-8/sam" --model sonnet`, then `/sam:mockup-screen <its ID>`. The user looks with `npm run dev:mock` (in `StudentSync.UI`). Before **Approve**, commit `StudentSync.UI` on the try branch (the user, or the executor when asked), so that `git diff HEAD` shows afterwards what connecting changed. If `/sam:mockup-screen` is unknown, the installed `sam@sam` hides the folder's copy: `claude plugin disable sam@sam` for the try, and `claude plugin enable sam@sam` after it.
+- [ ] **Step 2: The 0.1 mockup (the 🎨 path).** In a terminal in the StudentSync folder: `claude --plugin-dir "<sam folder>" --model sonnet`, then `/sam:mockup-screen <its ID>`. The user looks with `npm run dev:mock` (in `StudentSync.UI`). Before **Approve**, commit `StudentSync.UI` on the try branch (the user, or the executor when asked), so that `git diff HEAD` shows afterwards what connecting changed. If `/sam:mockup-screen` is unknown, the installed `sam@sam` hides the folder's copy: `claude plugin disable sam@sam` for the try, and `claude plugin enable sam@sam` after it.
 - [ ] **Step 3: The new screen**, the same way: spec, mockup, approval, connecting.
 - [ ] **Step 4: Check each screen**
   - `🎉 Done` in its spec and in the screen list. Its `### Mockup` part holds the states, the review, the approval and the real check for each role; its Build Record holds the build reviewer's result.
-  - `python "D:/Samarth Mehta/Darshan University/Semester-8/sam/scripts/check_links.py" docs`, run in StudentSync: no problems.
+  - `python "<sam folder>/scripts/check_links.py" docs`, run in StudentSync: no problems.
   - `npm test` in `StudentSync.API`: all pass.
-  - In `StudentSync.UI`: `npm run build`, then `grep -rlE "never-answers|Mock Mode has no answer|asha\.patel@darshan\.ac\.in" dist` (strings that only `src/mocks/` holds). Expected: no output.
+  - In `StudentSync.UI`: `npm run build`, then `grep -rlE "never-answers|Mock Mode has no answer|asha\.patel@" dist` (strings that only `src/mocks/` holds). Expected: no output.
   - `git diff HEAD -- src ':!src/mocks'` in `StudentSync.UI`: empty, or only differences that the real check found and the spec settled (named in the Build Record).
 - [ ] **Step 5: Fix in sam**, on the branch, what went wrong: each fix with a docs test where one can pin it, then all the tests and the plugin check, and a commit `fix(<scope>): …`. A fix too big for this release becomes a known limit in CHANGELOG's Unreleased section, after asking the user.
 
