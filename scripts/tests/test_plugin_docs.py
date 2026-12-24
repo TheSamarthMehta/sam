@@ -46,16 +46,41 @@ class FormatsTest(unittest.TestCase):
                 "**What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:",
                 "- The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval "
                 "table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).",
-                "If nothing changed since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing "
-                "a row twice",
+                "If nothing took that approval back since, finish `/sam:mockup-screen` §4 item 6, without asking "
+                "again or writing a row twice",
                 "an approval or review from sam 0.1 doesn't count: the user looks again",
                 "Parts headed \"(sam 0.1)\" aren't the `### Mockup` part",
-                "- A spec change the mockup doesn't have yet takes the approval back, until the screen is 🎉 Done.",
+                "goes in a new `### Mockup` part from the template",
+                "- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the "
+                "screen is 🎉 Done",
+                "look below the row with the Reason `Move to sam 0.2` instead",
+                "each spec whose screen shows or sends what changed gets such a row too, naming the endpoint",
                 "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done."):
             self.assertIn(words, conventions)
         for rel in (MOCKUP, BUILD):
             self.assertIn("`conventions.md` §5 says what counts", read(rel), rel)
             self.assertNotIn("\"Approved mockup\" means", read(rel), rel)
+        self.assertIn("Each spec gets a Change History row with the Reason `Move to sam 0.2`.",
+                      read("shared/upgrading-from-0.1.md"))
+
+    def test_a_program_that_already_runs_is_left_alone(self):
+        """The user's own app may run on the same port, with real data behind it."""
+        rules = read("shared/rules.md")
+        for words in (
+                "- **A port that is taken.** ",
+                "never stop that program, and never use it for a test, a check or a screenshot: start yours on a "
+                "free port",
+                "(AskUserQuestion, header `Port`): **It's closed, go on** / **Stop here**",
+                "Stop only the programs you started."):
+            self.assertIn(words, rules)
+        skill = read(MOCKUP)
+        for words in (
+                "Take them from the frontend you started in Mock Mode, never from one that already runs "
+                "(`rules.md` §6).",
+                "**Start** your own API on the test database, and your own frontend in its normal mode, with Mock "
+                "Mode off, calling that API.",
+                "if a port is taken, follow `rules.md` §6"):
+            self.assertIn(words, skill)
 
     def test_a_module_is_approved_when_every_screen_has_an_approved_spec(self):
         for rel in ("shared/conventions.md", MOCKUP, BUILD):
@@ -209,11 +234,21 @@ class MockupScreenSkillTest(unittest.TestCase):
     def test_a_change_takes_the_approval_back(self):
         text = read(self.SKILL)
         for words in (
-                "If there is an answer, a typed change, or a spec change the mockup doesn't have yet: "
-                "make it as a round, and ask again (§4).",
-                "A round starts by taking the screen's row out of the approval table, if it has one",
+                "If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have "
+                "yet: make it as a round, and ask again (§4).",
+                "an answer or a typed change isn't a round: put it into the spec first",
+                "A round starts with a round row for each change (⏳ Open; ✅ Done when made), so that a run that "
+                "stops loses none. Then set 🎨 Mockup ready, and take the screen's row out of the approval table",
                 "`Mockup built | Step 3`", "`Mockup round <N>: <what changed>`",
                 "`Mockup approved, with its spec, by <name> | Step 3`"):
+            self.assertIn(words, text)
+
+    def test_approved_screens_connect_when_no_question_is_left(self):
+        text = read(self.SKILL)
+        for words in (
+                "take the approved screens first (items 3 and 6, without connecting them yet), then the changes",
+                "Connect the approved ones together (§5) as soon as no question is left to ask",
+                "with more than one screen, once no question is left to ask (item 2)"):
             self.assertIn(words, text)
 
     def test_a_changed_endpoint_brings_its_screens_in_line(self):
@@ -257,7 +292,8 @@ class BuildRespectsMockupsTest(unittest.TestCase):
                 "| 🎨 Mockup ready with no approval row, or 📝 Spec written with a sam 0.1 mockup in its Build Record "
                 "| It waits for `/sam:mockup-screen`: don't rewrite or approve its spec, and don't build it |",
                 "with a `### Mockup` part that has no approval row (a mockup was started) | It waits in the same way |",
-                "with a spec change its mockup doesn't have yet (`conventions.md` §5) | It waits in the same way",
+                "with an ⏳ Open round or with a spec change its mockup doesn't have yet (`conventions.md` §5) | It "
+                "waits in the same way",
                 "with an approved mockup, not connected yet", "don't build the screen or ask again",
                 "are not part of this approval"):
             self.assertIn(words, build)
@@ -266,16 +302,22 @@ class BuildRespectsMockupsTest(unittest.TestCase):
         build = read(BUILD)
         for words in ("a module whose unfinished screens all wait for a mockup", "is passed over too",
                       "The first module in build order (login and roles) is never passed over",
-                      "if its unfinished screens all wait, name them the same way, say why, and stop before writing "
-                      "anything"):
+                      "if its unfinished screens all wait, name them the same way, say why, and stop (such a run "
+                      "writes nothing except typed answers)"):
             self.assertIn(words, build)
 
     def test_build_connects_as_mockup_screen_says(self):
         build = read(BUILD)
-        for words in ("check its \"When it can connect\", and follow its items 1–6 and 8 in place of items 1, 2 and 4 "
-                      "here", "set 🎉 Done only when its real check passed too"):
+        for words in ("Check its \"When it can connect\", and follow its items 1–6 and 8 in place of items 1, 2 and 4 "
+                      "here", "and the normal build check in its §1", "Skip the showcase screenshots (item 5 here)",
+                      "Record it once, as item 6 here says, and set 🎉 Done only when its real check passed too"):
             self.assertIn(words, build)
         self.assertIn("**When it can connect.**", read(MOCKUP))
+
+    def test_the_build_reviewer_gets_only_built_screens(self):
+        """Otherwise it reports the missing endpoints of a waiting screen, and build would build them."""
+        self.assertIn("the spec files of its screens that are 🔨 Building or 🎉 Done (never one that waits for a "
+                      "mockup or can't connect yet", read(BUILD))
 
     def test_build_reviewer_checks_the_dummy_data(self):
         reviewer = read("agents/build-reviewer.md")

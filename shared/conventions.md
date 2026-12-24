@@ -98,7 +98,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 
 | Used for | Values |
 |---|---|
-| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved, when an approved spec gets a mockup or an approved mockup changes before it is connected), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
+| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved or 🔨 Building, when an approved spec gets a mockup or an approved mockup changes before it is connected), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
 | Design levels | `basic` · `standard` (the default) · `showcase`. `docs/standards/design-system.md` says what each one gets |
 | Browser test (a spec's Basic Info) | `Yes (<why>)`, for login, money (fees, payments) or the main flow · `No` |
 | Requirements Covered (a spec's section 3) | ⏳ Not met yet · ✅ Met, and its tests pass |
@@ -121,10 +121,11 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 **What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:
 
 - The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).
-- A 🎨 Mockup ready screen with a row in that table was approved just before its run stopped. If nothing changed since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing a row twice: then it counts.
-- While the spec is 📝 Spec written or 🎨 Mockup ready, an approval or review from sam 0.1 doesn't count: the user looks again. Parts headed "(sam 0.1)" aren't the `### Mockup` part: write in a new one from the template, and leave the old ones as history.
-- A spec change the mockup doesn't have yet takes the approval back, until the screen is 🎉 Done. On a screen with a `### Mockup` part, it is a row in the spec's Change History, below its last `Mockup …` row, that changes what the screen shows, does or sends. The mockup needs a round (`/sam:mockup-screen` §4), and the user looks again.
+- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the screen is 🎉 Done: the mockup gets the change as a round (`/sam:mockup-screen` §4), and the user looks again. A spec change is a row in the spec's Change History, below its last `Mockup …` row, that changes what the screen shows, does or sends. For an approved spec whose only mockup is from sam 0.1 (it has no `### Mockup` part), look below the row with the Reason `Move to sam 0.2` instead. When an endpoint in `docs/api/shared.md` changes, each spec whose screen shows or sends what changed gets such a row too, naming the endpoint.
+- A 🎨 Mockup ready screen with a row in its approval table was approved just before its run stopped. If nothing took that approval back since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing a row twice: then it counts.
+- While the spec is 📝 Spec written or 🎨 Mockup ready, an approval or review from sam 0.1 doesn't count: the user looks again.
 - An approved mockup is "not connected yet" until its screen is 🎉 Done.
+- Parts headed "(sam 0.1)" aren't the `### Mockup` part, and stay as history. What is written about that mockup from now on (a review, a round, an approval, the real check) goes in a new `### Mockup` part from the template.
 
 ## 6. Dates
 
@@ -134,7 +135,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 
 - Starts with a `# Title`, then a line `> Step <N> · Last updated: <date>`, plus the main source where it helps. A file that several steps write names them all: `docs/project.md` and `open-questions.md` start with `> Steps 1–3`, and `docs/screens/_index.md` with `> Steps 1 and 3`.
 - This line is how sam knows a file is its own (`rules.md` §6). Update its `Last updated` date whenever you change the file. A file that sam 0.1 wrote may still name a 0.1 step: `upgrading-from-0.1.md` §4.
-- Ends with a Change History table. A file gets a `Created` row when it is made; after that, each run that changes it adds one row, not one per save. Setting a step to 🔄 Working needs no row; an approval does. The Reason is the step (`Step 2`), a question (`Q-07`), or the person who asked for the change (`Asha`):
+- Ends with a Change History table. A file gets a `Created` row when it is made; after that, each run that changes it adds one row, not one per save. (In a screen's spec, a mockup, each of its rounds and its approval add a row each: section 5.) Setting a step to 🔄 Working needs no row; an approval does. The Reason is the step (`Step 2`), a question (`Q-07`), or the person who asked for the change (`Asha`):
 
 ```markdown
 ## Change History

@@ -255,7 +255,7 @@ All statuses and ID formats are defined in `shared/conventions.md`. The main one
 
   ```
   📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done
-  🎨 Mockup ready: only for a screen made with /sam:mockup-screen, whose mockup waits for your approval. It can also follow ✅; approving it sets ✅ Spec approved. Other screens go from 📝 to ✅
+  🎨 Mockup ready: only for a screen made with /sam:mockup-screen, whose mockup waits for your approval. It can also follow ✅ or 🔨; approving it sets ✅ Spec approved. Other screens go from 📝 to ✅
   ✏️ Spec changed: built, then its spec was edited; the next build updates it
   ```
 

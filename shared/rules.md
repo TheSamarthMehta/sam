@@ -79,6 +79,7 @@ Every fact you write has a **Source**:
 - **The code.** Build writes code only in the folders `docs/project.md` names, and only what a spec asks for. It never deletes a file it didn't write. When code changed by hand disagrees with its spec, stop and ask which one is right, then bring the other in line.
 - **The database.** Adding a column or a table is fine: say so. Changing or removing one that exists is asked first, because built screens may use it.
 - **Real data.** Tests run on a separate test database, never on real data.
+- **A port that is taken.** The user, or another session, may have the app open, with other code or real data behind it. Before you start the app's API or frontend, check that its port is free. If it is taken, never stop that program, and never use it for a test, a check or a screenshot: start yours on a free port, and give its address to whatever calls it (the frontend, the browser, the screenshot script). If that address is fixed in the project's code, ask the user to close the other program (AskUserQuestion, header `Port`): **It's closed, go on** / **Stop here**. Stop only the programs you started.
 
 ## 7. Save as you go
 

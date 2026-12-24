@@ -30,13 +30,15 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
    | 📝 Spec written, with a mockup from sam 0.1 in its Build Record | Check the spec against its sources, as build §1 does, and run `check_links.py`. Then treat it as 🎨 Mockup ready: check the mockup against today's spec, fix what differs or is missing (§2 items 2–7), check it (§3), then ask for approval (§4) |
    | 🎨 Mockup ready | Finish any ⏳ Open round. Then make each answer, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
    | ✅ Spec approved, no approved mockup | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
-   | ✅ Spec approved or 🔨 Building, with an approved mockup, not connected yet | If there is an answer, a typed change, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
+   | ✅ Spec approved or 🔨 Building, with an approved mockup, not connected yet | If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
    | 🔨 Building, no approved mockup | `/sam:build` is building it: say so, and skip it |
    | 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it. To change it: edit its spec, then run `/sam:build <SCREEN ID>` |
    | ⏸️ Later | Skip it, and say why |
    | Not in the screen list | Say so, and stop: screens are added by `/sam:init` |
 
    `conventions.md` §5 says what counts as an approved mockup, as "not connected yet", and as a spec change the mockup doesn't have yet. So that this can be told, every mockup, round and approval adds a `Mockup …` row to the spec's Change History (§2 item 7, §4).
+
+   For a screen without a finished mockup (📋, 📝, or ✅ with no approved mockup), an answer or a typed change isn't a round: put it into the spec first, then build or fix the mockup with it.
 5. Set step 3 to 🔄 Working in `docs/project.md` if it is ⏳ Waiting.
 6. Say: "⚙️ Mockups run on Sonnet with high effort: a screen from a clear spec. Connecting a screen to the API ends with the build reviewer on Opus."
 
@@ -44,7 +46,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
 
 ## 1. Mock Mode
 
-Skip this when every screen named only connects (§5) or is skipped. **Mock Mode** is a development mode where dummy answers replace the server. In any stack it must have:
+Skip this when every screen named only connects (§5) or is skipped, except the normal build check at its end, which §5 item 6 needs. **Mock Mode** is a development mode where dummy answers replace the server. In any stack it must have:
 
 1. **One switch, in the one API client.** On (a development mode, such as Vite's `--mode mock`): dummy answers replace the server. Off: nothing changes. **The normal build never contains the dummy data** or Mock Mode. A new switch never goes in an `.env*` file (`rules.md` §6).
 2. **Answers by endpoint** (`METHOD /path`, with its path parameters), with the API's own response shape and status codes (`api-rules.md`), made from the examples in the spec's section 10 and in `docs/api/shared.md`.
@@ -61,7 +63,7 @@ Otherwise (no row, the row still says "(only for `/sam:mockup-screen`: decided o
 - On **Set it up**: build what is still missing of the 5 points above in the agreed folder, and keep what is already there. Then write the folder into the "Sample data" row of `code-rules.md` (add the row if it is missing): this answer confirms it. Last, do the normal build check.
 - On **I'll set it up myself**: write the folder into that row, list the 5 points, say to run the command again when it is there, and stop.
 
-**The normal build check** (after **Set it up**, and once in every run that connects a screen, §5 item 6): run the frontend's normal build, such as `npm run build`, and search what it made for two strings that only the Mock Mode folder holds, such as a sample person's email. If one is there, change how Mock Mode is loaded, so that the normal build leaves it out, and check again. A frontend with no build step doesn't need this check.
+**The normal build check** (after **Set it up**, and once in every run that connects a screen, §5 item 6): run the frontend's normal build, such as `npm run build`, and search what it made for two strings that only the dummy data holds, such as a sample person's email. If one is there, change how Mock Mode is loaded, so that the normal build leaves it out, and check again. A frontend with no build step doesn't need this check.
 
 ## 2. Each mockup
 
@@ -70,7 +72,7 @@ Otherwise (no row, the row still says "(only for `/sam:mockup-screen`: decided o
 3. **Dummy data:** an answer for every endpoint the screen calls (its own and the shared ones), with realistic values in the project's locale (such as ₹, +91, DD-Mon-YYYY) and a fixed "today", for every role that can open it, and an answer for each error in the endpoints' tables.
 4. **Nothing on the server:** no database change, no endpoint, no API test.
 5. **States:** every state the design level needs (`design-system.md`), plus each error message of its endpoints and each role.
-6. **Screenshots** of those states on desktop and mobile, whatever the screen's design level (basic screens too), in the screen's `desktop/` and `mobile/` folders (same file names in both). Look at them, and fix what differs from the spec and `design-system.md`, up to 2 rounds.
+6. **Screenshots** of those states on desktop and mobile, whatever the screen's design level (basic screens too), in the screen's `desktop/` and `mobile/` folders (same file names in both). Take them from the frontend you started in Mock Mode, never from one that already runs (`rules.md` §6). Look at them, and fix what differs from the spec and `design-system.md`, up to 2 rounds.
 7. **Record it** in `### Mockup`: how to open it (command and address), the code folder, and the states with links to their screenshots. For a mockup from sam 0.1, start from what its old part says. Add the Change History row `Mockup built | Step 3` (from sam 0.1: `Mockup checked against the 0.2 spec | Step 3`). Last, set 🎨 Mockup ready in the spec and the screen list, and add 🎨 to the list's status legend if it isn't there.
 
 ## 3. The check by a second agent
@@ -88,12 +90,12 @@ Fix every ❌ Must fix (and take the screenshots again if the look changed). A �
 
 Skip screens with an approved mockup. For a 🎨 screen that was approved just before its run stopped, only finish item 6.
 
-1. **Summary**, at most 8 lines (`rules.md` §9 item 2): how to open the mockup (the command, such as `npm run dev:mock`, and the address), what to check first, the 🔴 questions, the files. For a mockup from sam 0.1, say that approving it now also approves its spec and what changed since.
+1. **Summary**, at most 8 lines (`rules.md` §9 item 2): how to open the mockup (the command, such as `npm run dev:mock`, and the address; if its port is taken now, the command and address for a free one), what to check first, the 🔴 questions, the files. For a mockup from sam 0.1, say that approving it now also approves its spec and what changed since.
 2. **One AskUserQuestion**, with one question per screen (at most 4 screens per round; more screens, more rounds), header = the screen ID: "Approve the mockup of <SCREEN ID> <name>, with its spec? Approving means the screen looks and works as you want; sam then connects it to the real API." Options: **Approve** · **Change something** · **Not yet**. The description of **Change something**: "Type the change under Other, and sam makes it now and asks again."
-   When the answers differ, take the approved screens first (items 3 and 6), then the changes (item 4), and ask again for the changed screens. When every screen has its answer, connect the approved ones together (§5). A screen that still waits never holds them back.
+   When the answers differ, take the approved screens first (items 3 and 6, without connecting them yet), then the changes (item 4), and ask again for the changed screens. Connect the approved ones together (§5) as soon as no question is left to ask: a screen left at **Not yet**, or at **Change something** with nothing typed, never holds them back.
 3. **A team:** if `project.md` names people who also approve, ask (header `Team`) whether they have all seen and approved the mockups answered **Approve** (`rules.md` §9 item 4). If not, those screens stay 🎨 Mockup ready, with no approval row: the next run asks again.
 4. **Change something** is a **round**. The change comes from Other, from the command, or from an answer (`Q-03`). If the user picked **Change something** without typing it, don't ask for it in plain text: the reply would run on the session's model (`rules.md` §8). Leave the screen 🎨 Mockup ready, and say: "Type `/sam:mockup-screen <SCREEN ID> <what to change>`."
-   A round starts by taking the screen's row out of the approval table, if it has one (its Change History row stays), and setting 🎨 Mockup ready: the user looks again. Then add a round row for each change (⏳ Open; ✅ Done when made). Sort it, and change the **spec first**, then the mockup:
+   A round starts with a round row for each change (⏳ Open; ✅ Done when made), so that a run that stops loses none. Then set 🎨 Mockup ready, and take the screen's row out of the approval table, if it has one (its Change History row stays): the user looks again. Sort each change, and change the **spec first**, then the mockup:
 
    | Kind | What changes |
    |---|---|
@@ -103,7 +105,7 @@ Skip screens with an approved mockup. For a 🎨 screen that was approved just b
    | Database | The spec, then the screen and the dummy data. A new column or table is fine. Changing one that exists is asked first (`rules.md` §6). The database itself changes when connecting (§5) |
 
    A changed endpoint reaches other screens too:
-   - **Built screens that use it** (after **Change it**): set them ✏️ Spec changed now, with a Change History row that names the endpoint. Connecting updates them (§5 item 2). If a later round takes the change back, set them 🎉 Done again.
+   - **Built screens that use it** (after **Change it**): set them ✏️ Spec changed now, with a Change History row that names the endpoint. Connecting updates them (§5 item 2), or `/sam:build` if it runs first. If a later round takes the change back, set the ones that weren't updated yet 🎉 Done again.
    - **Other mockups that aren't connected yet**, and show or send what changed: each gets its own round now.
 
    Then run `check_links.py`, take the screenshots again, and add the Change History row `Mockup round <N>: <what changed>`, with the user's name or the question's ID as its Reason. Run §3 again when the round changed what the screen does, an endpoint or the database; after a look-only round, check it yourself. Ask again.
@@ -111,7 +113,7 @@ Skip screens with an approved mockup. For a 🎨 screen that was approved just b
 6. **Approve:** write the name and date in the Mockup part's approval table (name the team too, if any), and the Change History row `Mockup approved, with its spec, by <name> | Step 3`.
    - **Module Approvals:** when every screen of the module has an approved spec, counting this one (✅, 🔨 or 🎉; ⏸️ Later screens don't count), add the module's row (`conventions.md` §3), unless it is already there. Otherwise build adds it when it approves the rest.
    - A note from sam 0.1 in the spec or the screen list may call this mockup approved, or say that build finishes it: update it.
-   - **Last**, set ✅ Spec approved in the spec and the screen list. Then connect it (§5), in the same run, with no new command.
+   - **Last**, set ✅ Spec approved in the spec and the screen list. Then connect it (§5), in the same run, with no new command; with more than one screen, once no question is left to ask (item 2).
 
 ## 5. Connecting it to the API
 
@@ -132,7 +134,7 @@ For the screens that can connect, in build order: items 1–6 for each screen, t
 3. If the real endpoint and the dummy data ever differ, **the spec decides**, and the other one is brought in line with it.
 4. Run its tests with all the earlier ones, and its browser test if its spec says `Browser test: Yes`.
 5. **The real check:** open the screen with the real server. This is a check, not a new test kept in the suite (unless `Browser test: Yes`).
-   - **Start** the API on the test database, and the frontend in its normal mode, with Mock Mode off. Take the test database's address from the tests' setup file or script, and give it to the API on the command line, in the variable the API reads. Never open a secrets file for it (`rules.md` §6). Make a few sample records for each role with the tests' helpers or the seed script (never real data), and keep no new file.
+   - **Start** your own API on the test database, and your own frontend in its normal mode, with Mock Mode off, calling that API. An app that already runs may have real data behind it: if a port is taken, follow `rules.md` §6. Take the test database's address from the tests' setup file or script, and give it to the API on the command line, in the variable the API reads. Never open a secrets file for it (`rules.md` §6). Make a few sample records for each role with the tests' helpers or the seed script (never real data), and keep no new file.
    - **Look:** for each role that can open the screen, log in as its sample person, open the screen's normal view, and check that it shows its data with no error message. Open a screen that `Anyone` can open without logging in ("as Anyone"). Do the same for each screen brought in line (item 2) whose frontend code changed.
    - **Browser tool:** the one the project already has for the login module's browser test. If this is the first screen that needs one, add it, and say so.
    - **Fix** what fails (item 3 decides), up to 2 rounds, then run the tests again. Then stop the servers you started.

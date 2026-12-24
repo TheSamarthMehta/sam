@@ -264,3 +264,4 @@ The review of the whole branch found cases that this design didn't settle. What 
 8. **In the login module**, a screen that needs a logged-in user waits for the login screen (5.7).
 9. **The first mockup also decides the brand and the layout**, and adds the browser tool for the screenshots (5.3).
 10. **Module Approvals:** whichever command approves the module's last spec adds its row (5.6 item 6).
+11. **A port that is taken.** The user's own app may run while sam works, with real data behind it. sam leaves it alone and starts its own copy on a free port, for the screenshots and for the real check (`rules.md` §6).
