@@ -34,7 +34,7 @@ Goal: turn the screen list into working, tested screens, **one module at a time*
    |---|---|
    | 🎨 Mockup ready with no approval row, or 📝 Spec written with a sam 0.1 mockup in its Build Record | It waits for `/sam:mockup-screen`: don't rewrite or approve its spec, and don't build it |
    | 📝 Spec written or ✅ Spec approved, with a `### Mockup` part that has no approval row (a mockup was started) | It waits in the same way |
-   | Not 🎉 Done, with an ⏳ Open round or with a spec change its mockup doesn't have yet (`conventions.md` §5) | It waits in the same way, also when its mockup was approved |
+   | 📝 Spec written, 🎨 Mockup ready, ✅ Spec approved or 🔨 Building, with an ⏳ Open round or with a spec change its mockup doesn't have yet (`conventions.md` §5) | It waits in the same way, also when its mockup was approved |
    | ✅ Spec approved or 🔨 Building, with an approved mockup, not connected yet (or 🎨 Mockup ready with an approval row: finish its approval first) | Connect it as `/sam:mockup-screen` §5 says (§4 item 3): don't build the screen or ask again. If it can't connect yet (§5, "When it can connect"), leave it as it is, and name it in the summary |
 
    The user approves a mockup's look by looking. So don't set a new design level here for a screen whose mockup isn't connected yet: say `/sam:mockup-screen <screen ID> <level>`.

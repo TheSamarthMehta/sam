@@ -254,7 +254,7 @@ The user didn't decide these; the designer did, following sam's rules. Each can 
 
 The review of the whole branch found cases that this design didn't settle. What the skills do now, beyond the sections above:
 
-1. **"Approved mockup" and "not connected yet" are defined once**, in `conventions.md` §5, for both commands. An approval from sam 0.1 counts only when the spec is already approved. "Not connected yet" means the screen isn't 🎉 Done.
+1. **"Approved mockup" and "not connected yet" are defined once**, in `conventions.md` §5, for both commands. An approval from sam 0.1 counts only when the spec is already approved. "Not connected yet" means the screen was never 🎉 Done. After that the mockup is history, and `/sam:build` changes the screen like any other built one.
 2. **A run that stops right after Approve** is finished by the next `/sam:mockup-screen` or `/sam:build`, without asking again (5.6).
 3. **An approved mockup can change until it is connected.** A typed change, an answer or a changed spec is a round: its approval is taken back, and the user looks again (5.2, 5.6).
 4. **A change is typed under Other, in the question itself**, or after the command: a plain-text reply would run on the session's model (5.6 item 4). Approved screens go first, and a screen that waits never holds them back.

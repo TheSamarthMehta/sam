@@ -121,10 +121,10 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 **What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:
 
 - The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).
-- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the screen is 🎉 Done: the mockup gets the change as a round (`/sam:mockup-screen` §4), and the user looks again. A spec change is a row in the spec's Change History that changes what the screen shows, does or sends, below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes later). When an endpoint in `docs/api/shared.md` changes, each spec whose screen shows or sends what changed gets such a row too, naming the endpoint.
+- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the screen is 🎉 Done for the first time: the mockup gets the change as a round (`/sam:mockup-screen` §4), and the user looks again. A spec change is a row in the spec's Change History that changes what the screen shows, does or sends, below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes later). When an endpoint in `docs/api/shared.md` changes, each spec whose screen shows or sends what changed gets such a row too, naming the endpoint.
 - A 🎨 Mockup ready screen with a row in its approval table was approved just before its run stopped. If nothing took that approval back since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing a row twice: then it counts.
 - While the spec is 📝 Spec written or 🎨 Mockup ready, an approval or review from sam 0.1 doesn't count: the user looks again.
-- An approved mockup is "not connected yet" until its screen is 🎉 Done.
+- An approved mockup is "not connected yet" until its screen is 🎉 Done for the first time. From then on the mockup is history: when the spec changes (✏️ Spec changed), `/sam:build` changes the screen like any other built one.
 - Parts headed "(sam 0.1)" aren't the `### Mockup` part, and stay as history. What is written about that mockup from now on (a review, a round, an approval, the real check) goes in a new `### Mockup` part from the template.
 
 ## 6. Dates

@@ -56,7 +56,9 @@ class FormatsTest(unittest.TestCase):
                 "below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes "
                 "later)",
                 "each spec whose screen shows or sends what changed gets such a row too, naming the endpoint",
-                "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done."):
+                "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done for the first time. From "
+                "then on the mockup is history: when the spec changes (✏️ Spec changed), `/sam:build` changes the "
+                "screen like any other built one."):
             self.assertIn(words, conventions)
         for rel in (MOCKUP, BUILD):
             self.assertIn("`conventions.md` §5 says what counts", read(rel), rel)
@@ -298,11 +300,20 @@ class BuildRespectsMockupsTest(unittest.TestCase):
                 "| 🎨 Mockup ready with no approval row, or 📝 Spec written with a sam 0.1 mockup in its Build Record "
                 "| It waits for `/sam:mockup-screen`: don't rewrite or approve its spec, and don't build it |",
                 "with a `### Mockup` part that has no approval row (a mockup was started) | It waits in the same way |",
-                "with an ⏳ Open round or with a spec change its mockup doesn't have yet (`conventions.md` §5) | It "
-                "waits in the same way",
+                "| 📝 Spec written, 🎨 Mockup ready, ✅ Spec approved or 🔨 Building, with an ⏳ Open round or with a "
+                "spec change its mockup doesn't have yet (`conventions.md` §5) | It waits in the same way",
                 "with an approved mockup, not connected yet", "don't build the screen or ask again",
                 "are not part of this approval"):
             self.assertIn(words, build)
+
+    def test_a_built_screen_never_waits_for_a_mockup(self):
+        """mockup-screen sends a ✏️ screen to build: a row that sends it back would be a dead end."""
+        self.assertIn("| 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it.", read(MOCKUP))
+        rows = [line for line in read(BUILD).splitlines() if line.startswith("   | ") and "It waits" in line]
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            for status in ("🎉", "✏️"):
+                self.assertNotIn(status, row)
 
     def test_build_passes_over_waiting_modules_but_never_the_login_module(self):
         build = read(BUILD)
