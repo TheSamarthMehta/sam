@@ -20,7 +20,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
 2. Read `${CLAUDE_PLUGIN_ROOT}/shared/rules.md` and `${CLAUDE_PLUGIN_ROOT}/shared/conventions.md`, and follow them all the way through. sam's folder is `${CLAUDE_PLUGIN_ROOT}`: where a shared file says `<sam folder>`, use this path. Read the other shared files only when `rules.md` §11 says.
 3. Read `docs/standards/` (all of it), `docs/screens/_index.md`, and `docs/database/_index.md`.
 4. **Work out what to do** from the argument (`$ARGUMENTS`): one or more screen IDs, then optionally what to change and answers. Apply answers (`Q-03: (b)`) first (`answering-questions.md`). The change typed after them is for the screens it names, or for the one screen given; if you can't tell which, ask.
-   - **No screen ID:** name the screens that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup) and the ✅ or 🔨 ones with an approved mockup, not connected yet. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
+   - **No screen ID:** name the screens that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup) and the ✅ or 🔨 ones with a mockup that was approved, not connected yet. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
    - **Each screen named**, by its status:
 
    | Status | What happens |
