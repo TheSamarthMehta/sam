@@ -336,6 +336,12 @@ class BuildRespectsMockupsTest(unittest.TestCase):
         self.assertIn("the spec files of its screens that are 🔨 Building or 🎉 Done (never one that waits for a "
                       "mockup or can't connect yet", read(BUILD))
 
+    def test_the_build_reviewer_gets_the_specs_of_emails_and_jobs(self):
+        self.assertIn("of its things that aren't screens (`docs/screens/not-screens/`), and of other modules' screens",
+                      read(BUILD))
+        self.assertIn("`docs/screens/not-screens/<MODULE>-<name>.md` for things that aren't screens",
+                      read("agents/build-reviewer.md"))
+
     def test_build_reviewer_checks_the_dummy_data(self):
         reviewer = read("agents/build-reviewer.md")
         self.assertIn("Mock Mode", reviewer)

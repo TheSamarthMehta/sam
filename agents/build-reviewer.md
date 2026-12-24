@@ -13,7 +13,7 @@ Another agent built one module of the project, or connected some of its screens,
 ## What the message gives you
 
 - the project folder and sam's folder
-- the module code, its spec files (`docs/screens/<screen folder>/spec.md`) and `docs/api/shared.md`
+- the module code, its spec files (`docs/screens/<screen folder>/spec.md`, and `docs/screens/not-screens/<MODULE>-<name>.md` for things that aren't screens) and `docs/api/shared.md`
 - the spec files of other modules' screens, if an endpoint they use changed: check those screens, not their modules
 - the list of files that were built or changed
 
