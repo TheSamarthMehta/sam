@@ -57,9 +57,10 @@ class FormatsTest(unittest.TestCase):
                 "below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes "
                 "later)",
                 "each spec whose screen shows or sends what changed gets such a row too, naming the endpoint",
-                "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done for the first time. From "
-                "then on the mockup is history: when the spec changes (✏️ Spec changed), `/sam:build` changes the "
-                "screen like any other built one."):
+                "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done for the first time. Just "
+                "before that, the spec's Change History gets the row `Mockup connected`, so that this can be told "
+                "whatever the status is later. From then on the mockup is history: when the spec changes (✏️ Spec "
+                "changed), `/sam:build` changes the screen like any other built one."):
             self.assertIn(words, conventions)
         for rel in (MOCKUP, BUILD):
             self.assertIn("`conventions.md` §5 says what counts", read(rel), rel)
@@ -258,6 +259,8 @@ class MockupScreenSkillTest(unittest.TestCase):
                 "mockup from sam 0.1), not connected yet |",
                 "| 🔨 Building, with no mockup that was approved |",
                 "Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there).",
+                "Then make each answer that changes what the screen shows, does or sends, each typed change, and each "
+                "spec change the mockup doesn't have yet, as a round (§4).",
                 "an answer or a typed change isn't a round: put it into the spec first",
                 "A round starts with a round row for each change (⏳ Open; ✅ Done when made), so that a run that "
                 "stops loses none. Then set 🎨 Mockup ready, and take the screen's row out of the approval table",
@@ -344,6 +347,23 @@ class BuildRespectsMockupsTest(unittest.TestCase):
             for status in ("🎉", "✏️"):
                 self.assertNotIn(status, row)
 
+    def test_a_connected_mockup_is_history_whatever_the_status(self):
+        """A change to a built screen may be cut off at ✅ or 🔨, where mockups wait too. The row tells them apart."""
+        mockup = read(MOCKUP)
+        for words in (
+                "- **Each screen named**, by its status (one whose mockup is connected counts as 🎉 Done here, whatever "
+                "its status):",
+                "- **No screen ID:** name the screens whose mockup isn't connected yet: the ones that wait for a look",
+                "every mockup, round, approval and connection adds a `Mockup …` row to the spec's Change History",
+                "add the Change History row `Mockup connected | Step 3`, then set it 🎉 Done."):
+            self.assertIn(words, mockup)
+        build = read(BUILD)
+        for words in (
+                "A screen whose mockup is connected is like any other built one, whatever its status. Screens with a "
+                "mockup that isn't connected yet (`/sam:mockup-screen`;",
+                "**A screen with an approved mockup, not connected yet,** isn't built again"):
+            self.assertIn(words, build)
+
     def test_build_passes_over_waiting_modules_but_never_the_login_module(self):
         build = read(BUILD)
         for words in ("a module whose unfinished screens all wait for a mockup", "is passed over too",
@@ -356,7 +376,8 @@ class BuildRespectsMockupsTest(unittest.TestCase):
         build = read(BUILD)
         for words in ("Check its \"When it can connect\", and follow its items 1–6 and 8 in place of items 1, 2 and 4 "
                       "here", "and the normal build check in its §1", "Skip the showcase screenshots (item 5 here)",
-                      "Record it once, as item 6 here says, and set 🎉 Done only when its real check passed too"):
+                      "Record it once, as item 6 here says. Only when its real check passed too, add the row "
+                      "`Mockup connected` (that file's item 8), and set 🎉 Done."):
             self.assertIn(words, build)
         self.assertIn("**When it can connect.**", read(MOCKUP))
 

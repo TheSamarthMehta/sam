@@ -21,15 +21,15 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
 2. Read `${CLAUDE_PLUGIN_ROOT}/shared/rules.md` and `${CLAUDE_PLUGIN_ROOT}/shared/conventions.md`, and follow them all the way through. sam's folder is `${CLAUDE_PLUGIN_ROOT}`: where a shared file says `<sam folder>`, use this path. Read the other shared files only when `rules.md` §11 says.
 3. Read `docs/standards/` (all of it), `docs/screens/_index.md`, and `docs/database/_index.md`.
 4. **Work out what to do** from the argument (`$ARGUMENTS`): one or more screen IDs, then optionally what to change and answers. Apply answers (`Q-03: (b)`) first (`answering-questions.md`). The change typed after them is for the screens it names, or for the one screen given; if you can't tell which, ask.
-   - **No screen ID:** name the screens that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup), the ones whose mockup was started but not finished (📝 or ✅, with a `### Mockup` part that has no approval row), and the ✅ or 🔨 ones with a mockup that was approved, not connected yet. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
-   - **Each screen named**, by its status:
+   - **No screen ID:** name the screens whose mockup isn't connected yet: the ones that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup), the ones whose mockup was started but not finished (📝 or ✅, with a `### Mockup` part that has no approval row), and the ✅ or 🔨 ones with a mockup that was approved. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
+   - **Each screen named**, by its status (one whose mockup is connected counts as 🎉 Done here, whatever its status):
 
    | Status | What happens |
    |---|---|
    | 📋 Listed | Write its spec (§2 item 1), then its mockup |
    | 📝 Spec written | Check the spec against its sources, as build §1 does, then build the mockup, or go on with the one started |
    | 📝 Spec written, with a mockup from sam 0.1 in its Build Record | Check the spec against its sources, as build §1 does, and run `check_links.py`. Then treat it as 🎨 Mockup ready: check the mockup against today's spec, fix what differs or is missing (§2 items 2–7), check it (§3), then ask for approval (§4) |
-   | 🎨 Mockup ready | Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there). Then make each answer, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
+   | 🎨 Mockup ready | Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there). Then make each answer that changes what the screen shows, does or sends, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
    | ✅ Spec approved, with no mockup approved yet | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
    | ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a mockup from sam 0.1), not connected yet | If there is an answer that changes what the screen shows, does or sends, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
    | 🔨 Building, with no mockup that was approved | `/sam:build` is building it: say so, and skip it |
@@ -37,7 +37,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
    | ⏸️ Later | Skip it, and say why |
    | Not in the screen list | Say so, and stop: screens are added by `/sam:init` |
 
-   `conventions.md` §5 says what counts as an approved mockup, as "not connected yet", and as a spec change the mockup doesn't have yet. So that this can be told, every mockup, round and approval adds a `Mockup …` row to the spec's Change History (§2 item 7, §4).
+   `conventions.md` §5 says what counts as an approved mockup, as "not connected yet", and as a spec change the mockup doesn't have yet. So that this can be told, every mockup, round, approval and connection adds a `Mockup …` row to the spec's Change History (§2 item 7, §4, §5 item 8).
 
    For a screen without a finished mockup (📋, 📝, or ✅ with no mockup approved yet), an answer or a typed change isn't a round: put it into the spec first, then build or fix the mockup with it.
 5. Set step 3 to 🔄 Working in `docs/project.md` if it is ⏳ Waiting.
@@ -142,7 +142,7 @@ For the screens that can connect, in build order: items 1–6 for each screen, t
    - **Write** it in the Mockup part: "Real check: <date>, as <roles>: <result>". While it fails, the screen stays 🔨 Building: say why.
 6. The dummy data stays in the Mock Mode folder, for screenshots and demos, out of the normal build, and keeps matching the spec. After the run's last screen, do the normal build check once (§1), and write "Normal build: <date>, no dummy data" in the Mockup part of each screen connected.
 7. **Review**, once per run: start `sam:build-reviewer` (`run_in_background: false`, no model or effort) with the project folder, sam's folder, the module code(s), the spec files of the screens connected in this run (and of any brought in line because an endpoint changed: only these, not the whole module), `docs/api/shared.md`, and the files built or changed. Fix every ❌, run the tests again, and write "Review: <model>: N found, N fixed" in each Build Record. A ⚠️ that needs the client becomes a question.
-8. Record it as build §4 item 6 says. Set 🎉 Done when its tests pass, the real check passed, and it has no open 🔴 bug. The module's "Done on" and step 3's ✅ Done follow build §5 item 3.
+8. Record it as build §4 item 6 says. When its tests pass, the real check passed, and it has no open 🔴 bug: add the Change History row `Mockup connected | Step 3`, then set it 🎉 Done. The module's "Done on" and step 3's ✅ Done follow build §5 item 3.
 9. **Summary** (at most 8 lines): screens connected, brought in line and waiting, tests, real check, review, files, and the next command (`/sam:mockup-screen <SCREEN IDs>` for screens still waiting for a look, otherwise `/sam:build`).
 
 A run that stops after **Approve** loses nothing: the next `/sam:mockup-screen` or `/sam:build` that reaches the screen goes on from there, without asking again.
