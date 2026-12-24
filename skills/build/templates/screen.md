@@ -122,6 +122,7 @@ The questions live in `docs/requirements/open-questions.md`; this list only poin
 | <Asha> | <13-Dec-2026> |
 
 - Real check: <13-Dec-2026, as Patient and Receptionist: works with the real API>
+- Normal build: <13-Dec-2026, no dummy data>
 
 ## 15. Bugs
 | # | Bug | Found by | Priority | Status |
