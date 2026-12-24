@@ -53,7 +53,8 @@ class FormatsTest(unittest.TestCase):
                 "goes in a new `### Mockup` part from the template",
                 "- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the "
                 "screen is 🎉 Done",
-                "look below the row with the Reason `Move to sam 0.2` instead",
+                "below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes "
+                "later)",
                 "each spec whose screen shows or sends what changed gets such a row too, naming the endpoint",
                 "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done."):
             self.assertIn(words, conventions)
@@ -76,7 +77,7 @@ class FormatsTest(unittest.TestCase):
         skill = read(MOCKUP)
         for words in (
                 "Take them from the frontend you started in Mock Mode, never from one that already runs "
-                "(`rules.md` §6).",
+                "(`rules.md` §6), and stop it afterwards.",
                 "**Start** your own API on the test database, and your own frontend in its normal mode, with Mock "
                 "Mode off, calling that API.",
                 "if a port is taken, follow `rules.md` §6"):
@@ -236,6 +237,11 @@ class MockupScreenSkillTest(unittest.TestCase):
         for words in (
                 "If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have "
                 "yet: make it as a round, and ask again (§4).",
+                "| ✅ Spec approved, with no mockup approved yet |",
+                "| ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a "
+                "mockup from sam 0.1), not connected yet |",
+                "| 🔨 Building, with no mockup that was approved |",
+                "Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there).",
                 "an answer or a typed change isn't a round: put it into the spec first",
                 "A round starts with a round row for each change (⏳ Open; ✅ Done when made), so that a run that "
                 "stops loses none. Then set 🎨 Mockup ready, and take the screen's row out of the approval table",

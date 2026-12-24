@@ -28,17 +28,17 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
    | 📋 Listed | Write its spec (§2 item 1), then its mockup |
    | 📝 Spec written | Check the spec against its sources, as build §1 does, then build the mockup, or go on with the one started |
    | 📝 Spec written, with a mockup from sam 0.1 in its Build Record | Check the spec against its sources, as build §1 does, and run `check_links.py`. Then treat it as 🎨 Mockup ready: check the mockup against today's spec, fix what differs or is missing (§2 items 2–7), check it (§3), then ask for approval (§4) |
-   | 🎨 Mockup ready | Finish any ⏳ Open round. Then make each answer, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
-   | ✅ Spec approved, no approved mockup | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
-   | ✅ Spec approved or 🔨 Building, with an approved mockup, not connected yet | If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
-   | 🔨 Building, no approved mockup | `/sam:build` is building it: say so, and skip it |
+   | 🎨 Mockup ready | Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there). Then make each answer, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
+   | ✅ Spec approved, with no mockup approved yet | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
+   | ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a mockup from sam 0.1), not connected yet | If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
+   | 🔨 Building, with no mockup that was approved | `/sam:build` is building it: say so, and skip it |
    | 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it. To change it: edit its spec, then run `/sam:build <SCREEN ID>` |
    | ⏸️ Later | Skip it, and say why |
    | Not in the screen list | Say so, and stop: screens are added by `/sam:init` |
 
    `conventions.md` §5 says what counts as an approved mockup, as "not connected yet", and as a spec change the mockup doesn't have yet. So that this can be told, every mockup, round and approval adds a `Mockup …` row to the spec's Change History (§2 item 7, §4).
 
-   For a screen without a finished mockup (📋, 📝, or ✅ with no approved mockup), an answer or a typed change isn't a round: put it into the spec first, then build or fix the mockup with it.
+   For a screen without a finished mockup (📋, 📝, or ✅ with no mockup approved yet), an answer or a typed change isn't a round: put it into the spec first, then build or fix the mockup with it.
 5. Set step 3 to 🔄 Working in `docs/project.md` if it is ⏳ Waiting.
 6. Say: "⚙️ Mockups run on Sonnet with high effort: a screen from a clear spec. Connecting a screen to the API ends with the build reviewer on Opus."
 
@@ -72,7 +72,7 @@ Otherwise (no row, the row still says "(only for `/sam:mockup-screen`: decided o
 3. **Dummy data:** an answer for every endpoint the screen calls (its own and the shared ones), with realistic values in the project's locale (such as ₹, +91, DD-Mon-YYYY) and a fixed "today", for every role that can open it, and an answer for each error in the endpoints' tables.
 4. **Nothing on the server:** no database change, no endpoint, no API test.
 5. **States:** every state the design level needs (`design-system.md`), plus each error message of its endpoints and each role.
-6. **Screenshots** of those states on desktop and mobile, whatever the screen's design level (basic screens too), in the screen's `desktop/` and `mobile/` folders (same file names in both). Take them from the frontend you started in Mock Mode, never from one that already runs (`rules.md` §6). Look at them, and fix what differs from the spec and `design-system.md`, up to 2 rounds.
+6. **Screenshots** of those states on desktop and mobile, whatever the screen's design level (basic screens too), in the screen's `desktop/` and `mobile/` folders (same file names in both). Take them from the frontend you started in Mock Mode, never from one that already runs (`rules.md` §6), and stop it afterwards. Look at them, and fix what differs from the spec and `design-system.md`, up to 2 rounds.
 7. **Record it** in `### Mockup`: how to open it (command and address), the code folder, and the states with links to their screenshots. For a mockup from sam 0.1, start from what its old part says. Add the Change History row `Mockup built | Step 3` (from sam 0.1: `Mockup checked against the 0.2 spec | Step 3`). Last, set 🎨 Mockup ready in the spec and the screen list, and add 🎨 to the list's status legend if it isn't there.
 
 ## 3. The check by a second agent
