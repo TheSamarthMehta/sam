@@ -20,7 +20,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
 2. Read `${CLAUDE_PLUGIN_ROOT}/shared/rules.md` and `${CLAUDE_PLUGIN_ROOT}/shared/conventions.md`, and follow them all the way through. sam's folder is `${CLAUDE_PLUGIN_ROOT}`: where a shared file says `<sam folder>`, use this path. Read the other shared files only when `rules.md` §11 says.
 3. Read `docs/standards/` (all of it), `docs/screens/_index.md`, and `docs/database/_index.md`.
 4. **Work out what to do** from the argument (`$ARGUMENTS`): one or more screen IDs, then optionally what to change and answers. Apply answers (`Q-03: (b)`) first (`answering-questions.md`). The change typed after them is for the screens it names, or for the one screen given; if you can't tell which, ask.
-   - **No screen ID:** name the screens that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup) and the ✅ or 🔨 ones with a mockup that was approved, not connected yet. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
+   - **No screen ID:** name the screens that wait for a look (🎨 Mockup ready, or 📝 Spec written with a sam 0.1 mockup), the ones whose mockup was started but not finished (📝 or ✅, with a `### Mockup` part that has no approval row), and the ✅ or 🔨 ones with a mockup that was approved, not connected yet. Give the form `/sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change]`, and stop.
    - **Each screen named**, by its status:
 
    | Status | What happens |
@@ -30,7 +30,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
    | 📝 Spec written, with a mockup from sam 0.1 in its Build Record | Check the spec against its sources, as build §1 does, and run `check_links.py`. Then treat it as 🎨 Mockup ready: check the mockup against today's spec, fix what differs or is missing (§2 items 2–7), check it (§3), then ask for approval (§4) |
    | 🎨 Mockup ready | Finish any ⏳ Open round (first take the old row out of the approval table, if it is still there). Then make each answer, each typed change, and each spec change the mockup doesn't have yet, as a round (§4). If its Mockup part has no Review line, run §3. Then ask for approval (§4) |
    | ✅ Spec approved, with no mockup approved yet | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
-   | ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a mockup from sam 0.1), not connected yet | If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
+   | ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a mockup from sam 0.1), not connected yet | If there is an answer that changes what the screen shows, does or sends, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
    | 🔨 Building, with no mockup that was approved | `/sam:build` is building it: say so, and skip it |
    | 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it. To change it: edit its spec, then run `/sam:build <SCREEN ID>` |
    | ⏸️ Later | Skip it, and say why |
@@ -106,7 +106,7 @@ Skip screens with an approved mockup. For a 🎨 screen that was approved just b
 
    A changed endpoint reaches other screens too:
    - **Built screens that use it** (after **Change it**): set them ✏️ Spec changed now, with a Change History row that names the endpoint. Connecting updates them (§5 item 2), or `/sam:build` if it runs first. If a later round takes the change back, set the ones that weren't updated yet 🎉 Done again.
-   - **Other mockups that aren't connected yet**, and show or send what changed: each gets its own round now.
+   - **Other finished mockups that aren't connected yet** (🎨, ✅ or 🔨), and show or send what changed: each gets its own round now. A 📝 one only gets the Change History row (`conventions.md` §5): its spec is checked first.
 
    Then run `check_links.py`, take the screenshots again, and add the Change History row `Mockup round <N>: <what changed>`, with the user's name or the question's ID as its Reason. Run §3 again when the round changed what the screen does, an endpoint or the database; after a look-only round, check it yourself. Ask again.
 5. **Not yet:** it stays 🎨 Mockup ready. Say: "Run `/sam:mockup-screen <SCREEN ID>` again when you've looked, or type what to change after it."
@@ -119,7 +119,7 @@ Skip screens with an approved mockup. For a 🎨 screen that was approved just b
 
 **When it can connect.** It needs both:
 
-- **Login:** the login and roles module (the first module in build order, `conventions.md` §2) is 🎉 Done. A screen of that module doesn't wait for its whole module: if it needs a logged-in user, it waits only until the module's login screen is 🎉 Done.
+- **Login:** the login and roles module (the first module in build order, `conventions.md` §2) is 🎉 Done. A screen of that module doesn't wait for its whole module: if it needs a logged-in user, it waits only until the module's login screen is 🎉 Done (in a run that connects both, until the login screen's real check passed).
 - **The backend common code.** If `code-rules.md` still has "(decide in the first `/sam:build`)" for the backend, build §3's backend half comes first (with the backend folder, the test setup and the test database).
 
 Until login is done, leave the screen "✅ Spec approved, with an approved mockup, not connected yet", and say so in the summary: `/sam:build` connects it when it reaches the screen's module, or a later `/sam:mockup-screen` once login is done.
@@ -148,4 +148,4 @@ A run that stops after **Approve** loses nothing: the next `/sam:mockup-screen` 
 
 ## Running again
 
-The status table in "Before you start" says what to do for each screen: never show a menu, never start a mockup over. Read `running-again.md` and `answering-questions.md` when `rules.md` §11 says. An answer that changes the spec of a screen whose mockup isn't connected yet is a round (§4) of its mockup; one that changes a built screen's spec makes it ✏️ Spec changed.
+The status table in "Before you start" says what to do for each screen: never show a menu, never start a mockup over. Read `running-again.md` and `answering-questions.md` when `rules.md` §11 says. An answer that changes what a screen shows, does or sends, while its mockup isn't connected yet, is a round (§4) of its mockup; one that changes a built screen's spec makes it ✏️ Spec changed.

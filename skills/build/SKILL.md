@@ -89,11 +89,11 @@ When the spec says something that can't be built as written (it contradicts anot
 
 ## 5. End of the module
 
-If this run built, changed and connected nothing, and every 🎉 Done screen of the module already has a Review in its Build Record, skip items 1 and 2.
+If this run built, changed and connected nothing, and every 🎉 Done screen of the module already has a Review in its Build Record (the Review line of its `### Mockup` part doesn't count), skip items 1 and 2.
 
 1. Run the **browser tests** of the module (login, money, and specs that say `Browser test: Yes`).
 2. **Review.** Start the agent `sam:build-reviewer` (`run_in_background: false`, no model or effort) with the project folder, sam's folder, the module code, the spec files of its screens that are 🔨 Building or 🎉 Done (never one that waits for a mockup or can't connect yet: its endpoints would look missing), of its things that aren't screens (`docs/screens/not-screens/`), and of other modules' screens brought in line because an endpoint changed, `docs/api/shared.md`, and the list of files built or changed. Fix every ❌ Must fix, run the tests again, and write "Review: <model>: N found, N fixed" in each spec's Build Record. A ⚠️ that needs the client becomes a question.
-3. When every screen of the module is 🎉 Done, fill in "Done on" in Module Approvals. When every screen in the list is 🎉 Done (⏸️ Later ones don't count), set step 3 ✅ Done in `project.md`.
+3. When every screen of the module is 🎉 Done, fill in "Done on" in Module Approvals (add the module's row first, if it isn't there yet). When every screen in the list is 🎉 Done (⏸️ Later ones don't count), set step 3 ✅ Done in `project.md`.
 4. Summary (at most 8 lines, `rules.md` §9 item 2): screens done, tests passed, review result, files changed, the screens waiting for a mockup (each with `/sam:mockup-screen <screen ID>`), the approved mockups that can't connect yet, and the next command (`/sam:build` for the next module).
 
 ## Changing a screen later

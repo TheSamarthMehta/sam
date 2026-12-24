@@ -237,8 +237,8 @@ class MockupScreenSkillTest(unittest.TestCase):
     def test_a_change_takes_the_approval_back(self):
         text = read(self.SKILL)
         for words in (
-                "If there is an answer, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have "
-                "yet: make it as a round, and ask again (§4).",
+                "If there is an answer that changes what the screen shows, does or sends, a typed change, an ⏳ Open "
+                "round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4).",
                 "| ✅ Spec approved, with no mockup approved yet |",
                 "| ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a "
                 "mockup from sam 0.1), not connected yet |",
@@ -262,8 +262,23 @@ class MockupScreenSkillTest(unittest.TestCase):
     def test_a_changed_endpoint_brings_its_screens_in_line(self):
         text = read(self.SKILL)
         for words in ("bring the built screens that use it in line in the same run", "Set each 🎉 Done again",
-                      "any brought in line because an endpoint changed"):
+                      "any brought in line because an endpoint changed",
+                      "**Other finished mockups that aren't connected yet** (🎨, ✅ or 🔨)"):
             self.assertIn(words, text)
+
+    def test_the_small_gaps_of_the_last_review(self):
+        text = read(self.SKILL)
+        for words in (
+                "the ones whose mockup was started but not finished (📝 or ✅, with a `### Mockup` part that has no "
+                "approval row)",
+                "(in a run that connects both, until the login screen's real check passed)"):
+            self.assertIn(words, text)
+        build = read(BUILD)
+        for words in ("(the Review line of its `### Mockup` part doesn't count)",
+                      "(add the module's row first, if it isn't there yet)"):
+            self.assertIn(words, build)
+        self.assertIn("It is in the menus exactly where the screen list's Menus name it",
+                      read("agents/mockup-reviewer.md"))
 
     def test_it_never_names_the_skill_folder_variable(self):
         """Claude Code would turn it into mockup-screen's own folder, which has no templates."""

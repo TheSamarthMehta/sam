@@ -625,7 +625,7 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 ## 11. Still to decide
 
 - **A plain `/sam` command** instead of `/sam:status`: check whether Claude Code allows a plugin command without the `:name` part.
-- **GitHub repo:** public (anyone can install) or private (only invited developers); then add a LICENSE.
+- **GitHub repo:** public (anyone can install) or private (only invited developers).
 - **Test on a real SRS** as well as the practice one.
 
 ---

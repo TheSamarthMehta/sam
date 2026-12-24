@@ -29,7 +29,7 @@ Check every screen the message names. The project may use any stack: follow `doc
 
 | # | Check | What must be true |
 |---|-------|-------------------|
-| 1 | **The spec** | Every field, button, message, role difference and navigation in the spec is on the screen, and **nothing more**. It is in the menus only where the screen list's Menus name it |
+| 1 | **The spec** | Every field, button, message, role difference and navigation in the spec is on the screen, and **nothing more**. It is in the menus exactly where the screen list's Menus name it |
 | 2 | **States** | Mock Mode lets the user pick every state the design level needs (`design-system.md`), each error of the screen's endpoints and each role. Each role has a sample person who is already logged in; a screen that `Anyone` can open can also be seen "not logged in". A short delay shows the loading state. Each state has a screenshot in both `desktop/` and `mobile/` |
 | 3 | **Dummy data** | It answers every endpoint the screen calls, with the exact shape of the spec's examples and `shared.md`: fields, types, response shape and status codes (`api-rules.md`). Connecting to the real API must need **no change to the screen** |
 | 4 | **Data path** | The screen gets data only through the one API client. No dummy data is inside the screen. With Mock Mode off, nothing changes: **the normal build never contains the dummy data** or Mock Mode. Both load only behind the development switch, in a way the normal build leaves out, with no plain import from normal code (search for imports of the folder that the "Sample data" row of `code-rules.md` names). A switch read while the app runs (a query string, local storage) doesn't count |
