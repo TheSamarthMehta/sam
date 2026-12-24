@@ -18,7 +18,7 @@
 ## Folders
 | Part     | Path |
 |----------|------|
-| Frontend | <e.g. ./frontend, or (created by the first `/sam:build`)> |
+| Frontend | <e.g. ./frontend, or (created by the first `/sam:build` or `/sam:mockup-screen`)> |
 | Backend  | <e.g. ./backend, or (created by the first `/sam:build`)> |
 
 ## People

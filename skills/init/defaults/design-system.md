@@ -1,7 +1,7 @@
 # Design System
 
 > Step 1 · Last updated: <date>
-> Filled in by `/sam:init`. The brand (colours, fonts, logo) and the layout are decided in the first `/sam:build`, before the first screen. sam follows this file.
+> Filled in by `/sam:init`. The brand (colours, fonts, logo) and the layout are decided in the first `/sam:build` or `/sam:mockup-screen`, before the first screen. sam follows this file.
 
 ## UI kit
 | Item | Value |

@@ -18,7 +18,7 @@ Code that more than one screen or endpoint uses is **common code**. It is writte
 | Sample data | Mock Mode's dummy answers, shaped like the API's, and its states panel; never in the normal build | (only for `/sam:mockup-screen`: decided on the first mockup) |
 | Backend common code | The base for every table (the standard columns in `db-rules.md`), the response format (`api-rules.md`), error handling, permission checks, logging | (decide in the first `/sam:build`) |
 
-**Confirmed with the user:** (asked in the first `/sam:build`, before the first screen is built)
+**Confirmed with the user:** (asked in the first `/sam:build`, or in the first `/sam:mockup-screen` for the frontend and the sample data, before the first screen is built)
 
 ## 2. Rules
 
