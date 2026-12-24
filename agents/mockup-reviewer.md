@@ -19,7 +19,9 @@ Another agent built the mockups of some screens: the real screen code, on dummy 
 
 ## Read
 
-`<sam folder>/shared/conventions.md`, the project's `docs/project.md` and `docs/standards/`, `docs/api/shared.md`, the screens' specs, the files in the list, and the screenshots. Never open the files `rules.md` §6 names as holding secrets (`.env*`, `appsettings*.json` …). Read other code only to follow a call, a component or the Mock Mode switch.
+`<sam folder>/shared/conventions.md`, the project's `docs/project.md` and `docs/standards/`, the Menus in `docs/screens/_index.md`, `docs/api/shared.md`, the screens' specs, the files in the list, and the screenshots. Read other code only to follow a call, a component or the Mock Mode switch, or to search for the imports of check 4.
+
+Never open, search or print files that may hold passwords or keys: `.env*`, `appsettings*.json`, `web.config`, `application*.properties`, `application*.yml`, `settings.py`, `docker-compose*.yml`, `secrets.json`, `*.pem`, `*.key`, `*.pfx`. Grep only `docs/`, the manifest files (`package.json`, `*.csproj` …) and the code folders that `docs/project.md` names, always leaving those files out: Grep prints the lines it finds.
 
 ## Check
 
@@ -27,10 +29,10 @@ Check every screen the message names. The project may use any stack: follow `doc
 
 | # | Check | What must be true |
 |---|-------|-------------------|
-| 1 | **The spec** | Every field, button, message, role difference and navigation in the spec is on the screen, and **nothing more** |
-| 2 | **States** | Mock Mode lets the user pick every state the design level needs (`design-system.md`), each error of the screen's endpoints and each role. Each role has a sample person who is already logged in. A short delay shows the loading state. Each state has a screenshot in both `desktop/` and `mobile/` |
+| 1 | **The spec** | Every field, button, message, role difference and navigation in the spec is on the screen, and **nothing more**. It is in the menus only where the screen list's Menus name it |
+| 2 | **States** | Mock Mode lets the user pick every state the design level needs (`design-system.md`), each error of the screen's endpoints and each role. Each role has a sample person who is already logged in; a screen that `Anyone` can open can also be seen "not logged in". A short delay shows the loading state. Each state has a screenshot in both `desktop/` and `mobile/` |
 | 3 | **Dummy data** | It answers every endpoint the screen calls, with the exact shape of the spec's examples and `shared.md`: fields, types, response shape and status codes (`api-rules.md`). Connecting to the real API must need **no change to the screen** |
-| 4 | **Data path** | The screen gets data only through the one API client. No dummy data is inside the screen. With Mock Mode off, nothing changes: **the normal build never contains the dummy data** or Mock Mode |
+| 4 | **Data path** | The screen gets data only through the one API client. No dummy data is inside the screen. With Mock Mode off, nothing changes: **the normal build never contains the dummy data** or Mock Mode. Both load only behind the development switch, in a way the normal build leaves out, with no plain import from normal code (search for imports of the folder that the "Sample data" row of `code-rules.md` names). A switch read while the app runs (a query string, local storage) doesn't count |
 | 5 | **Code rules** | `code-rules.md` and `naming-rules.md`: common components are used, no code is copied between screens, no fixed value is typed inside a screen |
 | 6 | **Design** | The design level and `design-system.md` are met: formats (locale, money, dates), messages and accessibility basics. Judge from the code **and** the screenshots |
 
