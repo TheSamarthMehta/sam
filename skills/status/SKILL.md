@@ -1,6 +1,7 @@
 ---
 name: status
 description: Shows sam's progress in the current project — which steps are done, what is next, open questions, and later screens, bugs and change requests. Read-only. Use when the user asks where the project stands in sam, what the next sam step is, or types /sam:status.
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 model: haiku
 effort: low
 ---

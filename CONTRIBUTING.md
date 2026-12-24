@@ -52,7 +52,7 @@ One line, `type(scope): what changed`, in the present tense and at most about 70
 | `test` | Tests only |
 | `chore` | Version numbers, tooling, files nobody reads |
 
-The scope is the part it touches: `init`, `db`, `build`, `status`, `agents`, `scripts`, `plan`, `release`.
+The scope is the part it touches: `init`, `db`, `build`, `mockup` (the mockup-screen skill), `status`, `agents`, `scripts`, `rules` (sam's shared rules and formats), `plan`, `release`.
 
 Examples:
 - `feat(build): add design levels basic, standard and showcase`

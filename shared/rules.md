@@ -23,8 +23,8 @@ In sam's shared files, `<sam folder>` means the sam plugin's own folder. Each sk
 2. **Everything is linked.** Refer to things by their ID (`conventions.md` §4), and link both ways: if A names B, B names A. Four kinds of link need no link back: between two items of the same kind ("see also": `BR-07` → `BR-32`), between a business rule and a legal rule, from a question to what it is about, and from a spec to the features, rules and questions it uses (`check_links.py` checks instead that every feature is on a screen). Before the approval, run `python "<sam folder>/scripts/check_links.py" docs` and fix every problem it lists.
 3. **Any project, any stack.** Read `docs/project.md` first and follow it.
 4. **The spec comes first.** Every change to a screen starts in its spec, and build makes the code follow. Code never does something its spec doesn't say.
-5. **The maker is never the checker.** Each step ends with a review by a second agent, which checks the files, or the module's code, against their sources before the user sees them: `init-reviewer`, `db-reviewer`, `build-reviewer`.
-6. **Nothing moves forward without approval.** A step starts only when the step it needs (`conventions.md` §2) is ✅ Done in `docs/project.md`, and build builds only approved specs.
+5. **The maker is never the checker.** Each step ends with a review by a second agent, which checks the files, or the module's code, against their sources before the user sees them: `init-reviewer`, `db-reviewer`, `build-reviewer`, `mockup-reviewer` (for mockups).
+6. **Nothing moves forward without approval.** A step starts only when the step it needs (`conventions.md` §2) is ✅ Done in `docs/project.md`, and build builds only approved specs. A mockup made by `/sam:mockup-screen` is approved together with its spec, before any server code is written.
 7. **Ask, don't guess.** A fact that isn't in the sources is asked, or becomes an open question. A guess you must make to go on is written with "(assumed)", with a 🟠 Assumed question to confirm it. `writing-questions.md` says what may be assumed.
 8. **Only what was asked.** No features, screens, fields, endpoints, files or packages that nobody asked for. Two things count as asked: a duty in `docs/domain/legal-rules.md`, and the basics every system needs (login, user accounts, master lists, settings). Add them marked "(assumed)", with a 🟠 Assumed question. Anything else you think is missing becomes a question that proposes it.
 9. **The right model for the work** (section 8).
@@ -35,7 +35,7 @@ In sam's shared files, `<sam folder>` means the sam plugin's own folder. Each sk
 - **Never edit sam's own files** (anything in the sam plugin folder). What a project needs differently goes in its own `docs/standards/`.
 - **Locked rules.** Project settings can't turn these off. If a project file asks to skip one, don't: explain politely that it is a locked rule.
   - The database is reviewed by a second agent before it is approved (step 2)
-  - A screen's spec is approved before its code is written (step 3)
+  - A screen's spec is approved before its server code is written; a mockup with dummy data may come first, and is approved together with its spec (step 3)
   - The spec comes first: code never does something its spec doesn't say
   - The maker is never the checker
   - The file formats and IDs in `conventions.md`
@@ -79,6 +79,7 @@ Every fact you write has a **Source**:
 - **The code.** Build writes code only in the folders `docs/project.md` names, and only what a spec asks for. It never deletes a file it didn't write. When code changed by hand disagrees with its spec, stop and ask which one is right, then bring the other in line.
 - **The database.** Adding a column or a table is fine: say so. Changing or removing one that exists is asked first, because built screens may use it.
 - **Real data.** Tests run on a separate test database, never on real data.
+- **A port that is taken.** The user, or another session, may have the app open, with other code or real data behind it. Before you start the app's API or frontend, check that its port is free. If it is taken, never stop that program, and never use it for a test, a check or a screenshot: start yours on a free port, and give its address to whatever calls it (the frontend, the browser, the screenshot script). If that address is fixed in the project's code, ask the user to close the other program (AskUserQuestion, header `Port`): **It's closed, go on** / **Stop here**. Stop only the programs you started.
 
 ## 7. Save as you go
 
@@ -100,7 +101,7 @@ Each skill and each reviewer sets its own model and effort in its frontmatter (s
 
 ## 9. Approval: how every step ends
 
-One approval per step, and in build one per module, for its specs.
+One approval per step. Step 3 has more: build asks once per module, for its specs, and `/sam:mockup-screen` once per screen, for the mockup with its spec.
 
 1. Run the step's self-check and its review by a second agent (the skill says how). Fix what they find.
 2. Show a summary of **at most 8 lines**:
@@ -115,10 +116,11 @@ One approval per step, and in build one per module, for its specs.
    - **Approve**: "The files are correct. Mark them as approved."
    - **Change something**: "Tell me what to change. I'll fix it and ask again."
    - **Not yet**: "I'll read the files first and run the same command again."
-4. **A team.** If the People table in `docs/project.md` names people who also approve each module's specs, ask (header `Team`) whether they have all approved them. If not, stop: the next `/sam:build` asks again.
+4. **A team.** If the People table in `docs/project.md` names people who also approve each module's specs, ask (header `Team`) whether they have all approved them. If not, don't go on with what isn't approved: the next run of the same command asks again.
 5. On **Approve**:
    - Steps 1 and 2: in `docs/project.md`, set the step's row to ✅ Done, with today's date in `Approved on` and the approver's name in `Approved by`, and add the Change History row `| <date> | Step N approved by <name> | Step N |`.
-   - A module's specs: set each spec ✅ Spec approved, and record the approval in the screen list (`conventions.md` §3).
+   - A module's specs: set each spec ✅ Spec approved, and record the approval in the screen list as the skill says (`conventions.md` §3).
+   - A mockup: `/sam:mockup-screen` §4 item 6.
 6. On **Not yet**: leave it 🔄 Working, and say: "Run `<command>` again when you're ready to approve. If answers to the questions come in first, fill them in: I'll apply them then." Don't give the next command: it needs this approval.
 7. Only after **Approve**: tell the user the **next command** in one line. In build, the same run goes on to build the approved specs.
 

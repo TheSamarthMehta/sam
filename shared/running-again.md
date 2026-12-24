@@ -36,3 +36,4 @@ When nothing is left but the approval, don't read the SRS again, don't interview
 - **A bug** (it doesn't do what its spec says): add it to the spec's Bugs table, fix it, and run the tests again.
 - **A new design level:** rework only its look. Its data, endpoints and tests stay.
 - **Code changed by hand** that now disagrees with its spec: stop and ask which one is right, then bring the other in line (`rules.md` §6).
+- **Before you change its code**, for any of these, set the Review in its Build Record back to `—`: the change is then reviewed, also when this run stops first.

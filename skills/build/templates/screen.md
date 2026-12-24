@@ -101,6 +101,29 @@ The questions live in `docs/requirements/open-questions.md`; this list only poin
 | Screenshots       | — |
 | Review            | — |
 
+### Mockup
+<Only for a screen made with `/sam:mockup-screen`; leave this part out otherwise.>
+
+- Open it: <`npm run dev:mock`, then http://localhost:5173/appointments/book>
+- Code: <`client/src/pages/appointments/`>
+
+| State | Screenshots |
+|-------|-------------|
+| <Slot taken> | <[desktop](desktop/slot-taken.png) · [mobile](mobile/slot-taken.png)> |
+
+- Review: <12-Dec-2026, Sonnet: 2 problems found, 2 fixed>
+
+| Round | Date | Feedback | Kind | Status |
+|-------|------|----------|------|--------|
+| <1> | <12-Dec-2026> | <"Put the date before the doctor"> | <Look only · What the screen does · Endpoint · Database> | <⏳ Open · ✅ Done> |
+
+| Approved by | Date |
+|-------------|------|
+| <Asha> | <13-Dec-2026> |
+
+- Real check: <13-Dec-2026, as Patient and Receptionist: works with the real API>
+- Normal build: <13-Dec-2026, no dummy data>
+
 ## 15. Bugs
 | # | Bug | Found by | Priority | Status |
 |---|-----|----------|----------|--------|

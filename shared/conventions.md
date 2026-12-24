@@ -9,7 +9,7 @@ Each step creates its own files when it runs. No empty folders are created up fr
 | Path | Written by |
 |---|---|
 | `docs/project.md` | Step 1 `/sam:init`; every step updates its row in Step Progress |
-| `docs/standards/` | Step 1, from sam's defaults; the first `/sam:build` fills in where common code goes, in `code-rules.md` |
+| `docs/standards/` | Step 1, from sam's defaults; the first `/sam:build` fills in where common code goes, in `code-rules.md`, and the brand, in `design-system.md` (the first `/sam:mockup-screen` does it for the frontend, if it comes first) |
 | `docs/domain/` | Step 1 |
 | `docs/requirements/srs/` | The SRS, with sam's text copies (`*.extracted.md`, and `*.extracted/` and `*.media/` folders), and the business's papers in `samples/`: the user or step 1 |
 | `docs/requirements/open-questions.md` | Every step adds its questions |
@@ -32,7 +32,8 @@ Use these exact numbers, names and commands everywhere.
 | 3 | Build | `/sam:build` | Step 2, and each module's specs approved before they are built |
 
 - Every step checks its own work with a reviewer agent before the approval, so there are no separate checking steps.
-- Step 3 runs **module by module**: login and roles, then master lists, then the main modules, then reports and dashboards. Its row is 🔄 Working from the first `/sam:build`, and ✅ Done when every screen in the screen list is 🎉 Done (⏸️ Later screens don't count).
+- Step 3 runs **module by module**: login and roles, then master lists, then the main modules, then reports and dashboards. Its row is 🔄 Working from the first `/sam:build` or `/sam:mockup-screen`, and ✅ Done when every screen in the screen list is 🎉 Done (⏸️ Later screens don't count).
+- `/sam:mockup-screen` is part of step 3 and has no row of its own: for the screens the user picks, it builds a mockup with dummy data first, and connects it after approval.
 - **Tool:** `/sam:status` shows progress. It isn't a step, has no row in the Step Progress table, runs any time and only reads.
 
 ## 3. Progress and approvals
@@ -55,7 +56,7 @@ The table has exactly these columns and rows:
 | 3 | Build | `/sam:build` | ⏳ Waiting | — | — |
 ```
 
-**Module approvals** (step 3) are kept in `docs/screens/_index.md`, in a `## Module Approvals` table with one row per module, added when its specs are approved:
+**Module approvals** (step 3) are kept in `docs/screens/_index.md`, in a `## Module Approvals` table with one row per module, added when every screen of the module has an approved spec (⏸️ Later screens don't count):
 
 ```markdown
 | Module | Specs approved on | Approved by | Done on |
@@ -97,7 +98,7 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 
 | Used for | Values |
 |---|---|
-| Screens | 📋 Listed → 📝 Spec written → ✅ Spec approved → 🔨 Building → 🎉 Done. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
+| Screens | 📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done. 🎨 Mockup ready: the mockup from `/sam:mockup-screen` is built and waits for the user's approval; it follows 📝 Spec written (or ✅ Spec approved or 🔨 Building, when an approved spec gets a mockup or an approved mockup changes before it is connected), and its approval sets ✅ Spec approved. ✏️ Spec changed: built, then its spec was edited, and the next build updates it. ⏸️ Later: not in this version; it follows the status, with its reason: `📝 Spec written · ⏸️ Later (Q-58)` |
 | Design levels | `basic` · `standard` (the default) · `showcase`. `docs/standards/design-system.md` says what each one gets |
 | Browser test (a spec's Basic Info) | `Yes (<why>)`, for login, money (fees, payments) or the main flow · `No` |
 | Requirements Covered (a spec's section 3) | ⏳ Not met yet · ✅ Met, and its tests pass |
@@ -117,6 +118,15 @@ IDs never change and are never reused. Numbers have at least 2 digits (`01`, `02
 | Bug priority | 🔴 High · 🟡 Medium · 🟢 Low |
 | Bug status | 🐞 Open · 🔧 Fixed (to test again) · ✅ Closed. Open = not ✅ Closed |
 
+**What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:
+
+- The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).
+- An ⏳ Open round, or a spec change the mockup doesn't have yet, takes the approval back, until the screen is 🎉 Done for the first time: the mockup gets the change as a round (`/sam:mockup-screen` §4), and the user looks again. A spec change is a row in the spec's Change History that changes what the screen shows, does or sends, below its last `Mockup …` row (or below its row with the Reason `Move to sam 0.2`, if that one comes later). When an endpoint in `docs/api/shared.md` changes, each spec whose screen shows or sends what changed gets such a row too, naming the endpoint.
+- A 🎨 Mockup ready screen with a row in its approval table was approved just before its run stopped. If nothing took that approval back since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing a row twice: then it counts.
+- While the spec is 📝 Spec written or 🎨 Mockup ready, an approval or review from sam 0.1 doesn't count: the user looks again.
+- An approved mockup is "not connected yet" until its screen is 🎉 Done for the first time. Just before that, the spec's Change History gets the row `Mockup connected`, so that this can be told whatever the status is later. From then on the mockup is history: when the spec changes (✏️ Spec changed), `/sam:build` changes the screen like any other built one. At ✅ and 🔨 only this row counts. A 🎉 Done or ✏️ Spec changed screen whose mockup has no such row was connected before sam wrote it: add the row before you change its status.
+- Parts headed "(sam 0.1)" aren't the `### Mockup` part, and stay as history. What is written about that mockup from now on (a review, a round, an approval, the real check) goes in a new `### Mockup` part from the template.
+
 ## 6. Dates
 
 Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
@@ -125,7 +135,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 
 - Starts with a `# Title`, then a line `> Step <N> · Last updated: <date>`, plus the main source where it helps. A file that several steps write names them all: `docs/project.md` and `open-questions.md` start with `> Steps 1–3`, and `docs/screens/_index.md` with `> Steps 1 and 3`.
 - This line is how sam knows a file is its own (`rules.md` §6). Update its `Last updated` date whenever you change the file. A file that sam 0.1 wrote may still name a 0.1 step: `upgrading-from-0.1.md` §4.
-- Ends with a Change History table. A file gets a `Created` row when it is made; after that, each run that changes it adds one row, not one per save. Setting a step to 🔄 Working needs no row; an approval does. The Reason is the step (`Step 2`), a question (`Q-07`), or the person who asked for the change (`Asha`):
+- Ends with a Change History table. A file gets a `Created` row when it is made; after that, each run that changes it adds one row, not one per save. (In a screen's spec, a mockup, each of its rounds, its approval and its connection add a row each: section 5.) Setting a step to 🔄 Working needs no row; an approval does. The Reason is the step (`Step 2`), a question (`Q-07`), or the person who asked for the change (`Asha`):
 
 ```markdown
 ## Change History
@@ -156,7 +166,7 @@ Write dates as `DD-Mon-YYYY`, for example `10-Dec-2026`. Use today's date.
 | 11 | Layout | Showcase screens only: a sketch, approved with the specs |
 | 12 | Tests | `T1`, `T2` …, written when the screen is built |
 | 13 | Open Questions | Links to its questions in `docs/requirements/open-questions.md` |
-| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review |
+| 14 | Build Record | Built on · From spec version · Files · Tests · Screenshots · Review. An optional `### Mockup` part, for a screen made with `/sam:mockup-screen`: how to open it, the code folder, the states and their screenshots, the review, the rounds of feedback, the approval, the real check and the normal build check |
 | 15 | Bugs | # · Bug · Found by · Priority · Status |
 | — | Change History | As in section 7 |
 
