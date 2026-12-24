@@ -364,6 +364,23 @@ class BuildRespectsMockupsTest(unittest.TestCase):
                 "**A screen with an approved mockup, not connected yet,** isn't built again"):
             self.assertIn(words, build)
 
+    def test_a_cut_off_change_is_finished_and_reviewed(self):
+        """Found by tracing every screen state through both commands, with a cut-off after every write."""
+        for rel, words in (
+                (MOCKUP, "unless their spec has another change that isn't built yet: leave those ✏️."),
+                (MOCKUP, "do only the endpoint's part and leave it ✏️ Spec changed, with its old spec version"),
+                (MOCKUP, "If its status is ✅ or 🔨, say instead that `/sam:build <SCREEN ID>` finishes it |"),
+                (MOCKUP, "(the round stays ⏳ Open until that check is done)"),
+                (BUILD, "(for a mockup being connected, its real check too)"),
+                (BUILD, "the screens of finished modules that aren't 🎉 Done (⏸️ Later ones don't count; each with "
+                        "`/sam:build <screen ID>`)"),
+                ("shared/running-again.md", "- **Before you change its code**, for any of these, set the Review in its "
+                                            "Build Record back to `—`"),
+                ("shared/conventions.md", "At ✅ and 🔨 only this row counts."),
+                ("shared/conventions.md", "was connected before sam wrote it: add the row before you change its status."),
+                ("shared/conventions.md", "its approval and its connection add a row each")):
+            self.assertIn(words, read(rel), rel)
+
     def test_build_passes_over_waiting_modules_but_never_the_login_module(self):
         build = read(BUILD)
         for words in ("a module whose unfinished screens all wait for a mockup", "is passed over too",

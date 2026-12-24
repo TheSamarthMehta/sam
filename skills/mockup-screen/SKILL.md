@@ -33,7 +33,7 @@ This skill points to sections of `/sam:build` instead of repeating them: read `$
    | ✅ Spec approved, with no mockup approved yet | Build the mockup, or go on with the one started. Approving it then covers its look, and any change to the spec |
    | ✅ Spec approved or 🔨 Building, with a mockup that was approved (a row in its approval table, or a mockup from sam 0.1), not connected yet | If there is an answer that changes what the screen shows, does or sends, a typed change, an ⏳ Open round, or a spec change the mockup doesn't have yet: make it as a round, and ask again (§4). Otherwise connect it (§5): don't build it or ask again |
    | 🔨 Building, with no mockup that was approved | `/sam:build` is building it: say so, and skip it |
-   | 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it. To change it: edit its spec, then run `/sam:build <SCREEN ID>` |
+   | 🎉 Done or ✏️ Spec changed | Already built: say so, and skip it. To change it: edit its spec and set it ✏️ Spec changed, then run `/sam:build <SCREEN ID>`. If its status is ✅ or 🔨, say instead that `/sam:build <SCREEN ID>` finishes it |
    | ⏸️ Later | Skip it, and say why |
    | Not in the screen list | Say so, and stop: screens are added by `/sam:init` |
 
@@ -106,10 +106,10 @@ Skip screens with an approved mockup. For a 🎨 screen that was approved just b
    | Database | The spec, then the screen and the dummy data. A new column or table is fine. Changing one that exists is asked first (`rules.md` §6). The database itself changes when connecting (§5) |
 
    A changed endpoint reaches other screens too:
-   - **Built screens that use it** (after **Change it**): set them ✏️ Spec changed now, with a Change History row that names the endpoint. Connecting updates them (§5 item 2), or `/sam:build` if it runs first. If a later round takes the change back, set the ones that weren't updated yet 🎉 Done again.
+   - **Built screens that use it** (after **Change it**): set them ✏️ Spec changed now, with a Change History row that names the endpoint. Connecting updates them (§5 item 2), or `/sam:build` if it runs first. If a later round takes the change back, set the ones that weren't updated yet 🎉 Done again, unless their spec has another change that isn't built yet: leave those ✏️.
    - **Other finished mockups that aren't connected yet** (🎨, ✅ or 🔨), and show or send what changed: each gets its own round now. A 📝 one only gets the Change History row (`conventions.md` §5): its spec is checked first.
 
-   Then run `check_links.py`, take the screenshots again, and add the Change History row `Mockup round <N>: <what changed>`, with the user's name or the question's ID as its Reason. Run §3 again when the round changed what the screen does, an endpoint or the database; after a look-only round, check it yourself. Ask again.
+   Then run `check_links.py`, take the screenshots again, and add the Change History row `Mockup round <N>: <what changed>`, with the user's name or the question's ID as its Reason. Run §3 again when the round changed what the screen does, an endpoint or the database (the round stays ⏳ Open until that check is done); after a look-only round, check it yourself. Ask again.
 5. **Not yet:** it stays 🎨 Mockup ready. Say: "Run `/sam:mockup-screen <SCREEN ID>` again when you've looked, or type what to change after it."
 6. **Approve:** write the name and date in the Mockup part's approval table (name the team too, if any), and the Change History row `Mockup approved, with its spec, by <name> | Step 3`.
    - **Module Approvals:** when every screen of the module has an approved spec, counting this one (✅, 🔨 or 🎉; ⏸️ Later screens don't count), add the module's row (`conventions.md` §3), unless it is already there. Otherwise build adds it when it approves the rest.
@@ -131,7 +131,7 @@ For the screens that can connect, in build order: items 1–6 for each screen, t
 2. As build §4 says, from the spec: the database change (item 1), the endpoints (item 2) and the tests (item 4). This screen's own code doesn't change: it already calls the API client.
    - A table it reads that doesn't exist yet is added, and its tests make their own data in the test database.
    - An endpoint another screen already built is reused as it is.
-   - If this screen's approved spec changed a built endpoint (§4), change it, and bring the built screens that use it in line in the same run: update them (`running-again.md` §4), and run their tests again. Set each 🎉 Done again, in its spec and the screen list, when its tests pass, it has no open 🔴 bug and, if its frontend code changed, the real check passed for it too (item 5). Record it in its spec: the Change History row `Updated: <endpoint>, for <SCREEN ID> | Step 3`, then the Build Record (the spec version, the files, the tests, the real check).
+   - If this screen's approved spec changed a built endpoint (§4), change it, and bring the built screens that use it in line in the same run: update them (`running-again.md` §4), and run their tests again. Set each 🎉 Done again, in its spec and the screen list, when its tests pass, it has no open 🔴 bug and, if its frontend code changed, the real check passed for it too (item 5). If its spec has another change that isn't built yet, do only the endpoint's part and leave it ✏️ Spec changed, with its old spec version: `/sam:build` does the rest. Record it in its spec: the Change History row `Updated: <endpoint>, for <SCREEN ID> | Step 3`, then the Build Record (the spec version, the files, the tests, the real check).
 3. If the real endpoint and the dummy data ever differ, **the spec decides**, and the other one is brought in line with it.
 4. Run its tests with all the earlier ones, and its browser test if its spec says `Browser test: Yes`.
 5. **The real check:** open the screen with the real server. This is a check, not a new test kept in the suite (unless `Browser test: Yes`).
