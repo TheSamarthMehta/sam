@@ -105,6 +105,19 @@ class FormatsTest(unittest.TestCase):
                 else:
                     self.assertFalse(": " in value or " #" in value or value.startswith("["), rel + ": " + line)
 
+    def test_every_command_may_read_sams_own_files(self):
+        """sam's folder is outside the project: without this line Claude Code asks before it reads sam's rules.
+
+        Two forms of the same folder: Windows paths start with a drive letter, and elsewhere only a path with two
+        slashes at its start is absolute in a permission rule.
+        """
+        line = "Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)"
+        paths = glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md"))
+        self.assertGreaterEqual(len(paths), 4)
+        for path in paths:
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            self.assertEqual(frontmatter(rel).get("allowed-tools"), line, rel)
+
     def test_mockup_ready_is_a_screen_status(self):
         conventions = read("shared/conventions.md")
         self.assertIn("🎨 Mockup ready", conventions)

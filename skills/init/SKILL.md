@@ -3,6 +3,7 @@ name: init
 description: Step 0 of sam. Sets up sam in a project. Looks at the project's manifest files to detect the stack, asks about the stack, people and locale, then writes docs/project.md and the project's own standards in docs/standards/. Run once per project, before any other sam step. Run it again to finish an interrupted setup or to change a setting.
 argument-hint: "[project name]"
 disable-model-invocation: true
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 model: sonnet
 effort: medium
 ---

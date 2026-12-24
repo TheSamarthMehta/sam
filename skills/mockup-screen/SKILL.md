@@ -3,6 +3,7 @@ name: mockup-screen
 description: "Part of step 3 of sam. For the screens you pick, first builds the real screen on dummy data, has a second agent check it, asks you to approve it together with its spec, then connects it to the real API in the same run. Use after /sam:db, as /sam:mockup-screen <SCREEN ID> [<SCREEN ID> …] [what to change] [answers such as Q-03: (b)]."
 disable-model-invocation: true
 argument-hint: "<SCREEN ID> [SCREEN ID …] [what to change] [answers such as Q-03: (b)]"
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 model: sonnet
 effort: high
 ---

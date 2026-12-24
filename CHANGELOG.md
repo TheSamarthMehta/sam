@@ -21,6 +21,7 @@ Mockups come back, for the screens you pick: `/sam:mockup-screen`. Like `/sam:bu
 - On its first run, `/sam:build` asks for the brand and the layout together with the folders, if `design-system.md` still leaves them open.
 - The `build-reviewer` agent also checks the screens that one `/sam:mockup-screen` run connected, that no dummy data gets into the normal build, and that a connected screen's dummy data still matches its spec. It also names every kind of file that may hold a password, and never searches them.
 - The default standards: `code-rules.md` gets a "Sample data" row for Mock Mode's folder (decided on the first mockup), and its API client row adds the Mock Mode switch, in a project with mockups. `design-system.md` says that a mockup shows the states of its design level, with screenshots at every level.
+- Every command may read sam's own files without asking you first. sam's folder is outside your project, so Claude Code asked for permission before a command could read its rules. Nothing else is allowed by this.
 - The shared rules: when the port of the app's API or frontend is taken, sam leaves the program on it alone. It starts its own copy on a free port, or asks you to close the other one, and never tests or photographs an app it didn't start.
 - The upgrade from 0.1: a screen built as a mockup in 0.1 is still not built again, but you now approve it by looking at it, with `/sam:mockup-screen`, which then connects it. One whose spec is already approved is just connected. Its 0.1 notes, review and approval stay in the spec as history.
 

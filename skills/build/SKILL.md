@@ -3,6 +3,7 @@ name: build
 description: Step 3 of sam. Writes one spec per screen of a module, asks for one approval, then builds each approved screen with its database changes, endpoints, code and tests, and ends with a review by a second agent. Also changes a built screen when its spec changed, fixes its bugs and sets its design level. Use after /sam:db, as /sam:build, /sam:build <MODULE>, /sam:build <SCREEN ID> or /sam:build <SCREEN ID or MODULE> <basic|standard|showcase>.
 disable-model-invocation: true
 argument-hint: "[MODULE | SCREEN ID] [basic | standard | showcase] [answers such as Q-03: (b)]"
+allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**), Read(/${CLAUDE_PLUGIN_ROOT}/**)
 model: sonnet
 effort: high
 ---
