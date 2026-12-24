@@ -2,11 +2,15 @@
 
 Run from the sam folder: python -m unittest discover -s scripts/tests
 """
+import glob
 import os
 import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BUILD = "skills/build/SKILL.md"
+MOCKUP = "skills/mockup-screen/SKILL.md"
+REVIEWERS = ("agents/mockup-reviewer.md", "agents/build-reviewer.md")
 
 
 def read(rel):
@@ -27,6 +31,52 @@ class FormatsTest(unittest.TestCase):
                       "a mockup with dummy data may come first, and is approved together with its spec", rules)
         self.assertNotIn("before its code is written", rules)
 
+    def test_the_locked_rule_is_the_same_line(self):
+        for rel in ("shared/rules.md", "PLAN.md"):
+            self.assertIn("- A screen's spec is approved before its server code is written; a mockup with dummy data "
+                          "may come first, and is approved together with its spec (step 3)\n", read(rel), rel)
+
+    def test_mockup_ready_sits_between_written_and_approved(self):
+        for rel in ("shared/conventions.md", "PLAN.md"):
+            self.assertIn("📝 Spec written → 🎨 Mockup ready → ✅ Spec approved", read(rel), rel)
+
+    def test_an_approved_mockup_is_defined_in_one_place(self):
+        conventions = read("shared/conventions.md")
+        for words in (
+                "**What counts as an approved mockup**, for `/sam:mockup-screen` and `/sam:build`:",
+                "- The spec is ✅ Spec approved, 🔨 Building or 🎉 Done, and it has a mockup: a row in the approval "
+                "table of its `### Mockup` part, or a mockup from sam 0.1 (approved in 0.1 or not).",
+                "If nothing changed since, finish `/sam:mockup-screen` §4 item 6, without asking again or writing "
+                "a row twice",
+                "an approval or review from sam 0.1 doesn't count: the user looks again",
+                "Parts headed \"(sam 0.1)\" aren't the `### Mockup` part",
+                "- A spec change the mockup doesn't have yet takes the approval back, until the screen is 🎉 Done.",
+                "- An approved mockup is \"not connected yet\" until its screen is 🎉 Done."):
+            self.assertIn(words, conventions)
+        for rel in (MOCKUP, BUILD):
+            self.assertIn("`conventions.md` §5 says what counts", read(rel), rel)
+            self.assertNotIn("\"Approved mockup\" means", read(rel), rel)
+
+    def test_a_module_is_approved_when_every_screen_has_an_approved_spec(self):
+        for rel in ("shared/conventions.md", MOCKUP, BUILD):
+            self.assertIn("every screen of the module has an approved spec", read(rel), rel)
+        for rel in (MOCKUP, BUILD):
+            self.assertIn("unless it is already there", read(rel), rel)
+
+    def test_frontmatter_values_are_plain_yaml(self):
+        """An unquoted value with ": " or " #" in it isn't YAML: a strict reader loses the whole block."""
+        files = glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")) + glob.glob(os.path.join(ROOT, "agents", "*.md"))
+        self.assertGreaterEqual(len(files), 7)
+        for path in files:
+            rel = os.path.relpath(path, ROOT)
+            block = re.match(r"---\n(.*?)\n---\n", read(rel), re.S).group(1)
+            for line in block.splitlines():
+                value = line.partition(": ")[2]
+                if value.startswith('"'):
+                    self.assertTrue(value.endswith('"') and value.count('"') == 2, rel + ": " + line)
+                else:
+                    self.assertFalse(": " in value or " #" in value or value.startswith("["), rel + ": " + line)
+
     def test_mockup_ready_is_a_screen_status(self):
         conventions = read("shared/conventions.md")
         self.assertIn("🎨 Mockup ready", conventions)
@@ -35,7 +85,7 @@ class FormatsTest(unittest.TestCase):
     def test_the_spec_template_has_a_mockup_part(self):
         template = read("skills/build/templates/screen.md")
         for line in ("### Mockup", "| State | Screenshots |", "| Round | Date | Feedback | Kind | Status |",
-                     "| Approved by | Date |", "Real check"):
+                     "| Approved by | Date |", "- Real check: ", "- Normal build: "):
             self.assertIn(line, template)
 
     def test_text_files_use_lf_without_bom(self):
@@ -66,8 +116,39 @@ class MockupReviewerTest(unittest.TestCase):
         self.assertIn("normal build", text)
 
 
+class ReviewersTest(unittest.TestCase):
+    def test_every_agent_names_all_the_files_with_secrets(self):
+        """The agents don't read rules.md, so each names the files of its section 6 itself."""
+        secrets = next(line for line in read("shared/rules.md").splitlines() if line.startswith("- **Secrets.**"))
+        patterns = re.findall(r"`([^`]+)`", secrets.split(" Grep only")[0])
+        self.assertGreaterEqual(len(patterns), 11)
+        for rel in REVIEWERS + ("agents/expert.md",):
+            text = read(rel)
+            self.assertIn("Never open, search or print files that may hold passwords or keys: ", text, rel)
+            for pattern in patterns:
+                self.assertIn("`%s`" % pattern, text, rel)
+
+    def test_mock_mode_stays_out_of_the_normal_build(self):
+        skill = read(MOCKUP)
+        self.assertIn("**The normal build never contains the dummy data** or Mock Mode.", skill)
+        self.assertIn("**The normal build check** (after **Set it up**, and once in every run that connects a screen", skill)
+        for rel in REVIEWERS:
+            text = read(rel)
+            self.assertIn("load only behind the development switch, in a way the normal build leaves out, "
+                          "with no plain import from normal code", text, rel)
+            self.assertIn("A switch read while the app runs (a query string, local storage) doesn't count", text, rel)
+
+    def test_both_end_the_same_way(self):
+        for rel in REVIEWERS:
+            self.assertIn("\"N must fix, N client decisions, N could improve\"", read(rel), rel)
+
+    def test_the_build_reviewer_runs_on_opus(self):
+        meta = frontmatter("agents/build-reviewer.md")
+        self.assertEqual((meta["model"], meta["effort"]), ("opus", "high"))
+
+
 class MockupScreenSkillTest(unittest.TestCase):
-    SKILL = "skills/mockup-screen/SKILL.md"
+    SKILL = MOCKUP
 
     def test_its_frontmatter(self):
         meta = frontmatter(self.SKILL)
@@ -95,8 +176,57 @@ class MockupScreenSkillTest(unittest.TestCase):
                        "🔨 Building", "🎉 Done", "✏️ Spec changed", "⏸️ Later"):
             self.assertIn(status, text)
 
+    def test_its_stops_and_its_approval_question(self):
+        for rel in (MOCKUP, BUILD):
+            self.assertIn("This step needs step 2 (Database) to be approved first. Run `/sam:db` to finish it.",
+                          read(rel), rel)
+        text = read(self.SKILL)
+        for words in (
+                "with one question per screen (at most 4 screens per round; more screens, more rounds), "
+                "header = the screen ID",
+                "Approving means the screen looks and works as you want; sam then connects it to the real API.",
+                "Options: **Approve** · **Change something** · **Not yet**.",
+                "Run `/sam:mockup-screen <SCREEN ID>` again when you've looked, or type what to change after it."):
+            self.assertIn(words, text)
+
+    def test_a_refused_run_writes_nothing(self):
+        text = read(self.SKILL)
+        stop = text.index("A run that stops here writes nothing.")
+        self.assertLess(text.index("This project's pages are made on the server"), stop)
+        self.assertLess(stop, text.index("Set step 3 to 🔄 Working"))
+
     def test_a_run_cut_off_after_approval_connects_next_time(self):
-        self.assertIn("with an approved mockup, not connected yet", read(self.SKILL))
+        text = read(self.SKILL)
+        for words in ("with an approved mockup, not connected yet", "don't build it or ask again",
+                      "For a 🎨 screen that was approved just before its run stopped, only finish item 6."):
+            self.assertIn(words, text)
+
+    def test_a_mockup_from_0_1_is_looked_at_again(self):
+        self.assertIn("| 📝 Spec written, with a mockup from sam 0.1 in its Build Record | Check the spec against its "
+                      "sources, as build §1 does, and run `check_links.py`. Then treat it as 🎨 Mockup ready",
+                      read(self.SKILL))
+
+    def test_a_change_takes_the_approval_back(self):
+        text = read(self.SKILL)
+        for words in (
+                "If there is an answer, a typed change, or a spec change the mockup doesn't have yet: "
+                "make it as a round, and ask again (§4).",
+                "A round starts by taking the screen's row out of the approval table, if it has one",
+                "`Mockup built | Step 3`", "`Mockup round <N>: <what changed>`",
+                "`Mockup approved, with its spec, by <name> | Step 3`"):
+            self.assertIn(words, text)
+
+    def test_a_changed_endpoint_brings_its_screens_in_line(self):
+        text = read(self.SKILL)
+        for words in ("bring the built screens that use it in line in the same run", "Set each 🎉 Done again",
+                      "any brought in line because an endpoint changed"):
+            self.assertIn(words, text)
+
+    def test_it_never_names_the_skill_folder_variable(self):
+        """Claude Code would turn it into mockup-screen's own folder, which has no templates."""
+        text = read(self.SKILL)
+        self.assertNotIn("CLAUDE_SKILL_DIR", text)
+        self.assertIn("`${CLAUDE_PLUGIN_ROOT}/skills/build/templates/`", text)
 
     def test_its_sections(self):
         text = read(self.SKILL)
@@ -121,6 +251,32 @@ class BuildRespectsMockupsTest(unittest.TestCase):
                         "## 5. End of the module"):
             self.assertIn(heading, build)
 
+    def test_what_build_does_with_each_kind_of_mockup(self):
+        build = read(BUILD)
+        for words in (
+                "| 🎨 Mockup ready with no approval row, or 📝 Spec written with a sam 0.1 mockup in its Build Record "
+                "| It waits for `/sam:mockup-screen`: don't rewrite or approve its spec, and don't build it |",
+                "with a `### Mockup` part that has no approval row (a mockup was started) | It waits in the same way |",
+                "with a spec change its mockup doesn't have yet (`conventions.md` §5) | It waits in the same way",
+                "with an approved mockup, not connected yet", "don't build the screen or ask again",
+                "are not part of this approval"):
+            self.assertIn(words, build)
+
+    def test_build_passes_over_waiting_modules_but_never_the_login_module(self):
+        build = read(BUILD)
+        for words in ("a module whose unfinished screens all wait for a mockup", "is passed over too",
+                      "The first module in build order (login and roles) is never passed over",
+                      "if its unfinished screens all wait, name them the same way, say why, and stop before writing "
+                      "anything"):
+            self.assertIn(words, build)
+
+    def test_build_connects_as_mockup_screen_says(self):
+        build = read(BUILD)
+        for words in ("check its \"When it can connect\", and follow its items 1–6 and 8 in place of items 1, 2 and 4 "
+                      "here", "set 🎉 Done only when its real check passed too"):
+            self.assertIn(words, build)
+        self.assertIn("**When it can connect.**", read(MOCKUP))
+
     def test_build_reviewer_checks_the_dummy_data(self):
         reviewer = read("agents/build-reviewer.md")
         self.assertIn("Mock Mode", reviewer)
@@ -129,15 +285,22 @@ class BuildRespectsMockupsTest(unittest.TestCase):
 
 class DefaultsTest(unittest.TestCase):
     def test_code_rules_have_a_sample_data_row(self):
-        self.assertIn("| Sample data |", read("skills/init/defaults/code-rules.md"))
+        """The default text is a mark: init writes it, and mockup-screen reads it."""
+        default = "(only for `/sam:mockup-screen`: decided on the first mockup)"
+        self.assertRegex(read("skills/init/defaults/code-rules.md"),
+                         r"(?m)^\| Sample data \|.*\| " + re.escape(default) + r" \|$")
+        self.assertIn(default, read(MOCKUP))
 
     def test_design_levels_mention_mockups(self):
         self.assertIn("`/sam:mockup-screen`", read("skills/init/defaults/design-system.md"))
 
     def test_old_mockups_are_approved_by_looking(self):
         text = read("shared/upgrading-from-0.1.md")
-        self.assertIn("🎨 Mockup ready", text)
-        self.assertIn("`/sam:mockup-screen`", text)
+        for words in (
+                "A screen with a sam 0.1 mockup in its Build Record is the exception: it waits for `/sam:mockup-screen`",
+                "A mockup whose spec isn't approved is treated as 🎨 Mockup ready",
+                "headed `### Mockup (sam 0.1)`, and stay there as history"):
+            self.assertIn(words, text)
 
 
 class PlanAndReadmeTest(unittest.TestCase):
@@ -151,8 +314,11 @@ class PlanAndReadmeTest(unittest.TestCase):
         for rel in ("PLAN.md", "README.md", "CHANGELOG.md"):
             self.assertIn("/sam:mockup-screen", read(rel), rel)
         plan = read("PLAN.md")
-        for words in ("mockup-screen/", "mockup-reviewer.md", "🎨 Mockup ready", "#### Mockups first"):
+        for words in ("mockup-screen/", "mockup-reviewer.md", "🎨 Mockup ready", "#### Mockups first",
+                      "    mockup-screen/SKILL.md ", "    mockup-reviewer.md "):
             self.assertIn(words, plan)
+        for words in ("mockups in Mock Mode and screen review rounds", "mockups, for clients who must see screens"):
+            self.assertNotIn(words, plan)
 
 
 class LicenseTest(unittest.TestCase):
