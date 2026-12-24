@@ -2,7 +2,7 @@
 
 Claude Code skills that take **any** software project from its SRS to working, tested screens, in three commands. You approve each step before the next one starts, and everything is tracked in md files inside your project: no Jira, no extra tools.
 
-> **Status: 0.2.0-alpha.3, a first look at version 0.2.0.** Its plan, rules and file formats are written, and its first command, `/sam:build`, is in; the other two are being built ([PLAN.md](PLAN.md) §10). 0.1.0's step commands (`/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users`, `/sam:list-screens`) are gone: their work moves into 0.2's `/sam:init`. Until that is written, the plugin keeps 0.1.0's `/sam:init` and `/sam:status`, which were made for 0.1.0's rules. To use sam on a project today, install 0.1.0 (see [Install](#install)). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+> **Status: 0.2.0-alpha.4, a first look at version 0.2.0.** Its plan, rules and file formats are written. `/sam:build` is in, and so is `/sam:mockup-screen`, new in this version (reviewed and tested, but not yet run from start to end on a real project). `/sam:init` and `/sam:db` are being built ([PLAN.md](PLAN.md) §10). 0.1.0's step commands (`/sam:learn-domain`, `/sam:read-srs`, `/sam:map-users`, `/sam:list-screens`) are gone: their work moves into 0.2's `/sam:init`. Until that is written, the plugin keeps 0.1.0's `/sam:init` and `/sam:status`, which were made for 0.1.0's rules. To use sam on a project today, install 0.1.0 (see [Install](#install)). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## How it works
 
@@ -28,7 +28,7 @@ In Claude Code:
 /plugin install sam@sam
 ```
 
-This installs the newest version (now 0.2.0-alpha.3). Every earlier version stays on GitHub as a tag that never changes: `v0.1.0`, `v0.2.0-alpha.1`, `v0.2.0-alpha.2`, `v0.2.0-alpha.3` (the list: [tags](https://github.com/TheSamarthMehta/sam/tags)). To install one of them, for example 0.1.0, the last finished version, which still has the step commands 1–4, get its files and add that folder instead:
+This installs the newest version (now 0.2.0-alpha.4). Every earlier version stays on GitHub as a tag that never changes: `v0.1.0`, `v0.2.0-alpha.1`, `v0.2.0-alpha.2`, `v0.2.0-alpha.3`, `v0.2.0-alpha.4` (the list: [tags](https://github.com/TheSamarthMehta/sam/tags)). To install one of them, for example 0.1.0, the last finished version, which still has the step commands 1–4, get its files and add that folder instead:
 
 ```
 git clone --branch v0.1.0 https://github.com/TheSamarthMehta/sam sam-0.1.0

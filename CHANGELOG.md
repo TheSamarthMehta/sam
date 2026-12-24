@@ -4,7 +4,9 @@ Every change to sam that a user would notice is written here, newest first. The 
 
 ## [Unreleased]
 
-Mockups come back, for the screens you pick: `/sam:mockup-screen`. Like `/sam:build`, it needs a project in the 0.2 layout with its database approved. **`/sam:status` is still 0.1.0's: it isn't made for 0.2's 3 steps and new statuses yet.** Still to come in 0.2.0 ([PLAN.md](PLAN.md) §10): the commands `/sam:init` and `/sam:db` with their reviewers, and `/sam:status` for the 3 steps.
+## [0.2.0-alpha.4] — 2026-12-24
+
+Mockups come back, for the screens you pick: `/sam:mockup-screen`. Like `/sam:build`, it needs a project in the 0.2 layout with its database approved. It was reviewed and tested, but not yet run from start to end on a real project. **`/sam:status` is still 0.1.0's: it isn't made for 0.2's 3 steps and new statuses yet.** Still to come in 0.2.0 ([PLAN.md](PLAN.md) §10): the commands `/sam:init` and `/sam:db` with their reviewers, and `/sam:status` for the 3 steps.
 
 ### Added
 - `/sam:mockup-screen <screen ID> …`, part of step 3: for the screens you pick, it builds the real screen on dummy data first, with nothing on the server. A second agent checks it, and you approve it together with its spec, once per screen, or type a change in the same question. Then the same run connects it to the real API (its database change, endpoints and tests) and marks it 🎉 Done; a screen outside the login module waits until login is done. A project whose pages are made on the server is told to use `/sam:build`.
@@ -79,7 +81,8 @@ The first version: steps 0–4 of the original plan, and progress.
 - A reviewer agent for each of steps 1–4, and the `expert` agent for hard parts.
 - Scripts for Word and PDF files, SRS changes and the links between documents, with tests.
 
-[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.3...HEAD
+[Unreleased]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.4...HEAD
+[0.2.0-alpha.4]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.3...v0.2.0-alpha.4
 [0.2.0-alpha.3]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.2...v0.2.0-alpha.3
 [0.2.0-alpha.2]: https://github.com/TheSamarthMehta/sam/compare/v0.2.0-alpha.1...v0.2.0-alpha.2
 [0.2.0-alpha.1]: https://github.com/TheSamarthMehta/sam/compare/v0.1.0...v0.2.0-alpha.1

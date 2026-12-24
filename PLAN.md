@@ -1,7 +1,7 @@
 # sam — Spec → Approve → Make
 
 > The master plan for the **sam** skills. Every decision we agreed on is written here.
-> Last updated: 21-Dec-2026 · Version 0.2.0-alpha.3: the rules and formats of the 3 steps are written, and `/sam:build` is in; `/sam:init` and `/sam:db` are not built yet (the plugin keeps 0.1.0's `init` and `status`; its step commands 1–4 are removed)
+> Last updated: 24-Dec-2026 · Version 0.2.0-alpha.4: the rules and formats of the 3 steps are written, and `/sam:build` is in, with `/sam:mockup-screen` for mockups first; `/sam:init` and `/sam:db` are not built yet (the plugin keeps 0.1.0's `init` and `status`; its step commands 1–4 are removed)
 
 ---
 
@@ -614,6 +614,7 @@ Each phase: build the skill with its reviewer → test it on an SRS → you appr
 - [x] **0.2.0-alpha.1** (20-Dec-2026): the shared rules for 3 steps (`rules.md` split into a core and files read only when needed), the conventions, the default standards, the project template, the README, and `check_links.py` for one folder per screen. StudentSync moved to the 0.2 layout
 - [x] **0.2.0-alpha.2** (20-Dec-2026): `/sam:build` written (the skill, the templates of a screen spec and of the shared endpoints, the build reviewer). Followed by hand on StudentSync's login module: 3 of its 4 screens 🎉 Done, 70 API tests and the login browser test passing
 - [x] **0.2.0-alpha.3** (21-Dec-2026): 0.1.0's step commands 1–4 and their reviewers removed, so the command list is short; steps 1–4 wait for Phase 1 (or sam 0.1.0)
+- [x] **0.2.0-alpha.4** (24-Dec-2026): `/sam:mockup-screen` with its reviewer: for the screens you pick, a mockup on dummy data first, then connected to the API. Reviewed and tested; still to run from start to end on a real project
 - [ ] **Phase 1, `/sam:init`:** steps 0–4 merged into one skill with one reviewer; the screen list with key fields and design levels. Test on the practice SRS ("Shiksha Coaching Classes")
 - [ ] **Phase 2, `/sam:db`** with the db reviewer. Test
 - [ ] **Phase 3, `/sam:build`** (written in alpha.2; still to run as the installed command, with its reviewer) with screen specs, shared endpoints, design levels, fast tests, the build reviewer and the upgrade from 0.1 (section 4.5). Test on StudentSync, a real project started on 0.1
