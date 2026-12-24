@@ -34,7 +34,7 @@ Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step r
 ### Goals
 
 - Three commands take a project from its SRS to working, tested screens.
-- One approval per step, and one per module in build.
+- One approval per step, and one per module in build (per screen for a mockup).
 - **One spec per screen**, the single place that says what the screen must do, how, how it is tested and how good it must look. Changing a screen means changing its spec; build makes the code follow.
 - Fast tests.
 
@@ -50,8 +50,8 @@ Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step r
 2. **Everything is linked.** Every item has an ID, and files refer to each other by ID, in both directions: feature ↔ rule ↔ question ↔ screen ↔ table ↔ endpoint ↔ test.
 3. **Any project, any stack.** Every skill reads `docs/project.md` first and adapts (SQL Server or MongoDB, .NET or Express, …).
 4. **The spec comes first.** Every change to a screen starts in its spec, and build makes the code follow. Code never does something its spec doesn't say.
-5. **The maker is never the checker.** A reviewer agent checks init's files, the database, and each module's code.
-6. **Nothing moves forward without approval.** Init, the database, and each module's specs are approved before the next part starts.
+5. **The maker is never the checker.** A reviewer agent checks init's files, the database, each run's mockups, and each module's code.
+6. **Nothing moves forward without approval.** Init, the database, and each module's specs are approved before the next part starts. A mockup is approved together with its spec, before any server code is written.
 7. **Ask, don't guess.** When something is unclear, sam asks you or writes it down as an open question. A guess is always marked "(assumed)", with a question to confirm it.
 8. **Only what was asked.** No extra features, screens, fields, endpoints or packages.
 9. **The right model for the work** (section 3).
@@ -63,8 +63,8 @@ Version 0.1 had 10 steps and 13 commands. It was thorough but slow: every step r
 ### Speed rules, for every step
 
 - **Read little.** `shared/rules.md` is the core that every step reads: about 14 KB, half of 0.1's (the first aim, about 5 KB, would have dropped rules that 0.1's tests taught). Running a step again, writing questions, applying answers to them, moving a part up to a stronger model and upgrading from 0.1 each have their own file, read only when needed.
-- **One reviewer per step** (per module in build), never one per part. It reads only what it checks.
-- **One approval** per step, with AskUserQuestion: **Approve** / **Change something** / **Not yet**.
+- **One reviewer per step** (per module in build, per run for mockups), never one per part. It reads only what it checks.
+- **One approval** per step (per module in build, per screen for a mockup), with AskUserQuestion: **Approve** / **Change something** / **Not yet**.
 - **Short summaries:** at most 8 lines: what to check first, the 🔴 questions, the files written, the next command. Review results and model details go in the files, not the summary.
 - **No menu when a step runs again.** sam reads the state: work not finished → it continues; answers to questions filled in → it applies them; step done → it asks what to change.
 - **Save as you go.** Every step saves after each part, so a run that stops (limits, a closed window) continues where it stopped when the command is typed again.
@@ -141,7 +141,7 @@ Modules are built in this order: login and roles → master lists → the main m
 
 1. **Specs.** Writes a spec for every screen of the module that doesn't have one yet, as `spec.md` in the screen's own folder (template 7.2), from the requirements, roles, workflows, screen list and database. An endpoint only this screen uses is written in its own spec; one that two or more screens use goes in `docs/api/shared.md`, and the specs link to it. A showcase screen's spec also gets a layout sketch. Things that aren't screens (messages, automatic jobs, documents such as receipts) get a short spec of their own, with only the sections that apply, and are built with their module.
 2. **One approval** for the module's specs. After **Approve**, the same run goes on to build them. Only approved specs are built. If `project.md` names other approvers (a team), sam also asks whether they have all approved (they read the spec files). If not, it stops, and `/sam:build` continues once they have. Who approved, and when, is written in the screen list.
-3. **Common code** (first run only). sam asks once where common code goes (UI components, API calls, helpers, constants), writes the answer into `docs/standards/code-rules.md`, and builds the common pieces first. No code is copied between screens, and no fixed values (statuses, messages, limits) are typed inside a screen.
+3. **Common code** (first run only). sam asks once where common code goes (UI components, API calls, helpers, constants) and for the brand and layout, writes the answers into `docs/standards/code-rules.md` and `design-system.md`, and builds the common pieces first. No code is copied between screens, and no fixed values (statuses, messages, limits) are typed inside a screen.
 4. **Each screen**, in this order:
    - **Database:** a missing column or table → sam adds it with the stack's migration, updates the table's md file and tells you. Changing or removing an existing column → it asks first, because built screens may use it.
    - **Endpoints**, with their permissions and the rules they check
@@ -181,10 +181,10 @@ For a screen the client must see first (a dashboard, the main flow), `/sam:mocku
 
 1. **Mockup.** sam writes the spec if there is none, then builds the real screen at its design level, on dummy data, with screenshots on desktop and mobile. Nothing is built on the server. The screen becomes 🎨 Mockup ready.
 2. **Mock Mode** gives the dummy data: a switch in the one API client, never in the normal build. A project without it is offered it once, on its first mockup.
-3. **Check and approval.** The `mockup-reviewer` compares the mockup with its spec. You approve once per screen; approving the mockup approves its spec too (✅ Spec approved). A change goes into the spec first, then the mockup, and sam asks again.
-4. **Connecting**, in the same run: the database change, the endpoints and the tests, as build does; the real check (sam opens the screen as each role, with the real API on the test database); and a review by the `build-reviewer`. Then 🎉 Done. A screen outside the login and roles module waits, approved, until that module is 🎉 Done.
+3. **Check and approval.** The `mockup-reviewer` compares the mockup with its spec. You approve once per screen; approving the mockup approves its spec too (✅ Spec approved). A change goes into the spec first, then the mockup, and sam asks again. This holds until the screen is connected: a change to an approved mockup brings it back to you.
+4. **Connecting**, in the same run: the database change, the endpoints and the tests, as build does; the real check (sam opens the screen as each role, with the real API on the test database); a check that the normal build holds no dummy data; and a review by the `build-reviewer`. Then 🎉 Done. A screen outside the login and roles module waits, approved, until that module is 🎉 Done.
 
-`/sam:build` leaves a 🎨 screen alone and names it in its summary, and connects an approved mockup that isn't connected yet. A project whose pages are made on the server can't have mockups.
+`/sam:build` leaves a 🎨 screen alone and names it in its summary, and connects an approved mockup that isn't connected yet. With no argument it passes over a module whose unfinished screens all wait for a mockup, except the login and roles module, which every other module needs. A project whose pages are made on the server can't have mockups.
 
 ### 4.4 Tool: Progress — `/sam:status`
 
@@ -255,7 +255,7 @@ All statuses and ID formats are defined in `shared/conventions.md`. The main one
 
   ```
   📋 Listed → 📝 Spec written → 🎨 Mockup ready → ✅ Spec approved → 🔨 Building → 🎉 Done
-  🎨 Mockup ready: only for a screen made with /sam:mockup-screen, whose mockup waits for your approval. Other screens go from 📝 to ✅
+  🎨 Mockup ready: only for a screen made with /sam:mockup-screen, whose mockup waits for your approval. It can also follow ✅; approving it sets ✅ Spec approved. Other screens go from 📝 to ✅
   ✏️ Spec changed: built, then its spec was edited; the next build updates it
   ```
 
@@ -596,7 +596,7 @@ sam/
   agents/
     init-reviewer.md          ← step 1: everything init wrote, against the SRS
     db-reviewer.md            ← step 2: the 6 database checks
-    build-reviewer.md         ← step 3: each module's code, against its specs
+    build-reviewer.md         ← step 3: each module's code, and the screens a mockup run connected, against their specs
     mockup-reviewer.md        ← step 3: each run's mockups, against their specs
     expert.md                 ← any step: works out one hard part on a stronger model
   PLAN.md                     ← this file

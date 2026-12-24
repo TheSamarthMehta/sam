@@ -249,3 +249,18 @@ The user didn't decide these; the designer did, following sam's rules. Each can 
 7. **The dummy data stays after connecting**, for screenshots and demos, and is kept out of the normal build.
 8. **A sam 0.1 mockup whose spec isn't approved** is treated as 🎨 Mockup ready, so it is approved by looking at it.
 9. **At most 4 screens per approval round**, because one AskUserQuestion holds at most 4 questions.
+
+## 12. Added by the final review (24-Dec-2026)
+
+The review of the whole branch found cases that this design didn't settle. What the skills do now, beyond the sections above:
+
+1. **"Approved mockup" and "not connected yet" are defined once**, in `conventions.md` §5, for both commands. An approval from sam 0.1 counts only when the spec is already approved. "Not connected yet" means the screen isn't 🎉 Done.
+2. **A run that stops right after Approve** is finished by the next `/sam:mockup-screen` or `/sam:build`, without asking again (5.6).
+3. **An approved mockup can change until it is connected.** A typed change, an answer or a changed spec is a round: its approval is taken back, and the user looks again (5.2, 5.6).
+4. **A change is typed under Other, in the question itself**, or after the command: a plain-text reply would run on the session's model (5.6 item 4). Approved screens go first, and a screen that waits never holds them back.
+5. **Change it, and update those screens** marks the built screens ✏️ Spec changed at once. Connecting updates them, and they are 🎉 Done again. Another mockup that uses the endpoint gets its own round (5.6, 5.7).
+6. **The normal build check.** sam runs the frontend's normal build and searches it for the dummy data: after Mock Mode is set up, and in every run that connects a screen (5.3, 5.7).
+7. **`/sam:build` never passes over the login and roles module**, because every other module needs it. A mockup that was started but not finished waits too (6).
+8. **In the login module**, a screen that needs a logged-in user waits for the login screen (5.7).
+9. **The first mockup also decides the brand and the layout**, and adds the browser tool for the screenshots (5.3).
+10. **Module Approvals:** whichever command approves the module's last spec adds its row (5.6 item 6).

@@ -74,10 +74,16 @@ For a screen the client must see first, such as a dashboard or the main flow, ty
 
 1. sam writes the screen's spec if it has none, then builds the real screen on dummy data, in **Mock Mode** (a development mode where dummy answers replace the server). Nothing is built on the server yet. A second agent checks the mockup against its spec.
 2. You open it and look. The spec's Mockup part says how to open it, for example `npm run dev:mock`, then the address. A small panel lets you pick each state, error and role.
-3. You answer **Approve**, **Change something** or **Not yet**, once per screen. Approving the mockup approves its spec too. A change goes into the spec first, then the mockup, and sam asks again.
-4. In the same run, sam connects the screen to the real API (its database changes, endpoints and tests), opens it as each role with the real API on the test database, and has the code checked. Then it is 🎉 Done. A screen outside the login module waits, approved, until login is done: then `/sam:build` or a later `/sam:mockup-screen` connects it.
+3. You answer **Approve**, **Change something** or **Not yet**, once per screen. Approving the mockup approves its spec too. For a change, type it under **Other**: it goes into the spec first, then the mockup, and sam asks again.
+4. In the same run, sam connects the screen to the real API (its database changes, endpoints and tests), opens it as each role with the real API on the test database, checks that the normal build holds no dummy data, and has the code checked. Then it is 🎉 Done. A screen outside the login and roles module waits, approved, until that module is 🎉 Done. Then type `/sam:mockup-screen SCR-APT-01` again, or let `/sam:build` connect it when it reaches the screen's module.
 
-If your project has no Mock Mode yet, sam offers to set it up the first time. `/sam:build` leaves a mockup that waits for your look alone, and names it in its summary. Mockups need a frontend that gets its data from the API: if your pages are made on the server, build them with `/sam:build`.
+Good to know:
+
+- **When:** before `/sam:build` builds the screen. To change a built screen, change its spec.
+- **Not yet** keeps the mockup waiting. Type the command again when you've looked, with a change after it if you want one. With no screen ID, it lists the screens that wait. A run that stops goes on where it stopped.
+- **`/sam:build`** doesn't touch a mockup that waits for your approval, and names it in its summary. With no argument it passes over a module whose unfinished screens all wait for a mockup, except the login and roles module, which every other module needs.
+- **Mock Mode:** if your project has none, sam offers to set it up on the first mockup. The dummy data stays in the project for demos, and never goes into the normal build.
+- **Pages made on the server** (Razor, Django templates, Laravel Blade) can't have mockups: build them with `/sam:build`.
 
 ## What sam writes
 
